@@ -1,5 +1,7 @@
 const HEAD_MODEL_URL =
   "./public/assets/Head-Dancer/Meshy_AI_Stylized_Cartoon_Male_Head_20261226_image-to-3d-texture.glb";
+const HEAD_DANCER_MUSIC_URL =
+  "./public/assets/Badtameez Dil Full Song HD Yeh Jawaani Hai Deewani  PRITAM  Ranbir Kapoor, Deepika Padukone.mp3";
 const COMPLETION_KEY = "ritika-head-dancer:completion";
 const SCORE_TARGET = 10_000;
 const POINTS_PER_BLOCK = 100;
@@ -99,6 +101,9 @@ export function initializeHeadDancer() {
   const assetStatus = root.querySelector("[data-hd-asset-status]");
   const certificateStatus = root.querySelector("[data-hd-certificate-status]");
   const notesByLane = lanes.map((lane) => lane.querySelector(".head-dancer__lane-notes"));
+  const soundtrack = new Audio(HEAD_DANCER_MUSIC_URL);
+  soundtrack.loop = true;
+  soundtrack.volume = 0.55;
 
   performer.innerHTML = AVATAR_SVG;
   revealAvatar.innerHTML = AVATAR_SVG;
@@ -116,10 +121,7 @@ export function initializeHeadDancer() {
   let frameId = 0;
   let beatTimer = 0;
   let danceTimer = 0;
-  let danceBeatTimer = 0;
   let stateTimer = 0;
-  let audioContext = null;
-  let masterGain = null;
   let audioMuted = false;
   let worldLoadPromise = null;
   let completionRecord = null;
@@ -197,14 +199,9 @@ export function initializeHeadDancer() {
 
   function stopAudio() {
     window.clearInterval(beatTimer);
-    window.clearInterval(danceBeatTimer);
     beatTimer = 0;
-    danceBeatTimer = 0;
-    if (audioContext && audioContext.state !== "closed") {
-      void audioContext.close();
-    }
-    audioContext = null;
-    masterGain = null;
+    soundtrack.pause();
+    soundtrack.currentTime = 0;
   }
 
   function stopGameLoops() {
@@ -226,60 +223,40 @@ export function initializeHeadDancer() {
     state = "intro";
   }
 
-  function playTone(frequency, startAt, duration, waveform, volume) {
-    if (!audioContext || !masterGain || audioMuted) return;
-    const oscillator = audioContext.createOscillator();
-    const gain = audioContext.createGain();
-    oscillator.type = waveform;
-    oscillator.frequency.setValueAtTime(frequency, startAt);
-    gain.gain.setValueAtTime(0.0001, startAt);
-    gain.gain.exponentialRampToValueAtTime(volume, startAt + 0.012);
-    gain.gain.exponentialRampToValueAtTime(0.0001, startAt + duration);
-    oscillator.connect(gain);
-    gain.connect(masterGain);
-    oscillator.start(startAt);
-    oscillator.stop(startAt + duration + 0.02);
+  function startSoundtrack() {
+    if (audioMuted || !screen.classList.contains("is-active")) return;
+
+    soundtrack.play().then(() => {
+      if (!audioMuted && screen.classList.contains("is-active")) {
+        muteButton.textContent = "SOUND ON";
+        muteButton.setAttribute("aria-pressed", "false");
+      }
+    }).catch((error) => {
+      if (error.name === "AbortError" || audioMuted || !screen.classList.contains("is-active")) return;
+
+      audioMuted = true;
+      muteButton.setAttribute("aria-pressed", "true");
+      if (error.name === "NotAllowedError") {
+        muteButton.textContent = "TAP TO PLAY SOUND";
+      } else {
+        muteButton.textContent = "SOUND UNAVAILABLE";
+        console.error("Head Dancer soundtrack could not start.", error);
+      }
+    });
   }
 
-  async function startAudio(bpm) {
-    stopAudio();
-    const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
+  function startAudio(bpm) {
+    window.clearInterval(beatTimer);
+    beatTimer = 0;
     const beatLength = 60_000 / bpm;
-    if (!AudioContextConstructor) {
-      muteButton.textContent = "SOUND UNAVAILABLE";
-      muteButton.disabled = true;
-      danceBeatTimer = window.setInterval(triggerDance, beatLength);
-      return;
-    }
-
-    try {
-      audioContext = new AudioContextConstructor();
-      masterGain = audioContext.createGain();
-      masterGain.gain.value = audioMuted ? 0 : 0.24;
-      masterGain.connect(audioContext.destination);
-      await audioContext.resume();
-    } catch (error) {
-      stopAudio();
-      muteButton.textContent = "SOUND BLOCKED";
-      console.error("Head Dancer audio could not start.", error);
-      danceBeatTimer = window.setInterval(triggerDance, beatLength);
-      return;
-    }
-
-    let beat = 0;
-    const melody = [261.63, 329.63, 392, 329.63, 293.66, 349.23, 440, 349.23];
     const tick = () => {
-      if (!audioContext || state !== "playing") return;
-      const now = audioContext.currentTime;
-      playTone(beat % 4 === 0 ? 98 : 65, now, 0.19, "sine", 0.11);
-      playTone(melody[beat % melody.length], now + 0.025, 0.14, "triangle", 0.035);
-      playTone(1_050, now, 0.035, "square", 0.012);
+      if (state !== "playing") return;
       triggerDance();
-      beat += 1;
     };
     tick();
     beatTimer = window.setInterval(tick, beatLength);
     muteButton.disabled = false;
+    muteButton.setAttribute("aria-pressed", String(audioMuted));
     muteButton.textContent = audioMuted ? "SOUND OFF" : "SOUND ON";
   }
 
@@ -743,9 +720,11 @@ export function initializeHeadDancer() {
     state = "loading";
     panelAction.disabled = true;
     assetStatus.textContent = "Loading the supplied 3D head stage...";
+    startSoundtrack();
     const ready = await ensureHeadModel();
     panelAction.disabled = false;
     if (!ready) {
+      stopAudio();
       state = "asset-error";
       showView("asset-error");
       return;
@@ -829,9 +808,8 @@ export function initializeHeadDancer() {
   retryLoadButton.addEventListener("click", retryModelLoad);
   muteButton.addEventListener("click", () => {
     audioMuted = !audioMuted;
-    if (masterGain && audioContext) {
-      masterGain.gain.setValueAtTime(audioMuted ? 0 : 0.24, audioContext.currentTime);
-    }
+    if (audioMuted) soundtrack.pause();
+    else startSoundtrack();
     muteButton.setAttribute("aria-pressed", String(audioMuted));
     muteButton.textContent = audioMuted ? "SOUND OFF" : "SOUND ON";
   });

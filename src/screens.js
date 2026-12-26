@@ -587,50 +587,75 @@ function buildCooking() {
 }
 
 function buildFoodRepublic() {
-  const content = screen("food-republic", "#3a302a");
-  header(content, "06 / 09");
-  text(content, "WORLD 04  /  FOOD REPUBLIC", { x: 215, y: 90.41, w: 368.256 }, {
-    centerX: true, align: "center", size: 11.026, weight: 600, color: "#c9a66b",
-  });
-  text(content, "The Octopus\nCafé", { x: 215, y: 121.28, w: 368.256, h: 110 }, {
-    centerX: true, align: "center", font: "serif", size: 54.026, weight: 500, lineHeight: 0.93,
-    color: "#e9e0ce",
-  });
-  text(content, "A TABLE FOR TWO FRIENDS", { x: 215, y: 243.67, w: 368.256 }, {
-    centerX: true, align: "center", size: 9.923, weight: 600, color: "#c9a66b",
-  });
-  const menu = box(content, "article", { x: 30.87, y: 292.18, w: 368.256, h: 434.41 }, {
-    background: "#e9e0ce", overflow: "hidden",
-  });
-  text(menu, "THE FRIENDSHIP MENU", { x: 184.13, y: 26.46, w: 328.564 }, {
-    centerX: true, align: "center", size: 11.026, weight: 600, color: "#263d55",
-  });
-  box(menu, "div", { x: 30.87, y: 55.13, w: 306.513, h: 1.103 }, { background: "#c9a66b" });
-  text(menu, "✳", { x: 184.13, y: 68.36, w: 368.256 }, {
-    centerX: true, align: "center", font: "serif", size: 39.692, color: "#263d55",
-  });
-  text(menu, "ATHARV’S HEAD CURRY", { x: 184.13, y: 129, w: 328.564 }, {
-    centerX: true, align: "center", font: "serif", size: 28.667, weight: 500, color: "#101827",
-  });
-  text(menu, "Ritika’s favourite emergency cuisine.", { x: 184.13, y: 174.21, w: 310.923 }, {
-    centerX: true, align: "center", size: 13.231, color: "#263d55",
-  });
-  box(menu, "div", { x: 59.54, y: 213.9, w: 249.179, h: 1.103 }, { background: "rgba(201,166,107,.7)" });
-  text(menu, "A SIDE OF CHAOS", { x: 184.13, y: 237.05, w: 324.154 }, {
-    centerX: true, align: "center", font: "serif", size: 22.051, weight: 500, color: "#101827",
-  });
-  text(menu, "Served with questionable kitchen confidence.", { x: 184.13, y: 273.44, w: 313.128 }, {
-    centerX: true, align: "center", size: 12.128, color: "#263d55",
-  });
-  box(menu, "div", { x: 59.54, y: 309.82, w: 249.179, h: 1.103 }, { background: "rgba(201,166,107,.7)" });
-  text(menu, "No actual friends were harmed in the\npreparation of this menu.", {
-    x: 184.13, y: 336.28, w: 302.103,
-  }, { centerX: true, align: "center", size: 12.128, lineHeight: 1.5, color: "#263d55" });
-  text(content, "BON APPÉTIT, RITU.", { x: 30.87, y: 771.79, w: 368.256 }, {
-    size: 11.026, weight: 600, color: "#c9a66b",
-  });
-  addNext(content, "CONTINUE TO SOMEWHERE ELSE  →", "somewhere-else");
-  bottomNav(content);
+  const content = screen("food-republic", "#1b120e");
+  content.classList.add("food-republic-content");
+  content.innerHTML = `
+    <main class="fr-shell" data-food-republic>
+      <section class="fr-gate" data-fr-gate hidden aria-label="Rotate device to landscape">
+        <div class="fr-gate__card">
+          <p class="fr-gate__eyebrow">WORLD 04 · OCTOPUS CAFÉ</p>
+          <h2>Rotate to Landscape</h2>
+          <p>Octopus Café is a widescreen 16:9 restaurant game. Turn your device sideways to enter the kitchen.</p>
+          <div class="fr-gate__actions">
+            <button type="button" class="fr-btn fr-btn--primary" data-fr-manual-rotate>CONTINUE ANYWAY</button>
+            <button type="button" class="fr-btn" data-navigate="world-map">← BACK TO ISLAND</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="fr-sim" data-fr-sim aria-label="Octopus Café 3D Restaurant Simulation">
+        <div class="fr-viewport">
+          <img class="fr-bg" data-fr-bg alt="Octopus Café restaurant interior" draggable="false" />
+          <canvas class="fr-canvas" data-fr-canvas aria-label="3D Octopus Chef in the café kitchen"></canvas>
+
+          <div class="fr-loading" data-fr-loading role="status">Opening Octopus Café...</div>
+          <div class="fr-error" data-fr-error hidden>
+            <p>Could not load Chef Octopus.</p>
+            <button type="button" class="fr-btn fr-btn--primary" data-fr-retry>RETRY</button>
+          </div>
+
+          <header class="fr-hud-top">
+            <div class="fr-hud-left">
+              <button type="button" class="fr-pill-btn" data-navigate="world-map">← ISLAND</button>
+              <nav class="fr-tabs" aria-label="Café game modes">
+                <button type="button" class="fr-tab is-active" data-fr-tab="hub">CAFÉ HUB</button>
+                <button type="button" class="fr-tab" data-fr-tab="unread">1. UNREAD</button>
+                <button type="button" class="fr-tab" data-fr-tab="ignore">2. IGNORE HIM</button>
+                <button type="button" class="fr-tab" data-fr-tab="annoy">3. ANNOY HIM</button>
+              </nav>
+              <span class="fr-progress-pill" data-fr-progress-badge>0 / 3 DONE</span>
+              <button type="button" class="fr-pill-btn fr-pill-btn--gold" data-navigate="somewhere-else">NEXT WORLD →</button>
+            </div>
+
+            <aside class="fr-order-card" data-fr-order-panel aria-live="polite"></aside>
+          </header>
+
+          <aside class="fr-customer-slot" data-fr-customer-bubble aria-live="polite">
+            <div class="fr-customer-bubble">
+              <strong data-fr-customer-status>Atharv · Waiting at Counter</strong>
+              <p data-fr-customer-line></p>
+            </div>
+          </aside>
+
+          <footer class="fr-tray" data-fr-tray></footer>
+
+          <div class="fr-result-modal" data-fr-result-modal hidden role="dialog" aria-modal="true">
+            <div class="fr-result-card">
+              <p class="fr-result-kicker">SHIFT COMPLETE</p>
+              <h2 data-fr-result-title></h2>
+              <p data-fr-result-copy></p>
+              <p class="fr-result-reveal" data-fr-result-reveal hidden></p>
+              <div class="fr-result-actions">
+                <button type="button" class="fr-btn fr-btn--primary" data-fr-result-replay>PLAY AGAIN</button>
+                <button type="button" class="fr-btn" data-fr-result-hub>CAFÉ HUB</button>
+                <button type="button" class="fr-btn" data-navigate="world-map">RETURN TO ISLAND</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  `;
 }
 
 const postcards = [

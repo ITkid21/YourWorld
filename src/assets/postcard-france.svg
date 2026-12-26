@@ -1,0 +1,14 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="179.718" height="70.5641" viewBox="0 0 179.718 70.5641" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Postcard landscape" clip-path="url(#clip0_0_4)">
+<path id="Vector" d="M0 68.359V54.0256H17.641L27.5641 37.4872L37.4872 54.0256H52.9231V31.9744L65.0513 22.0513L77.1795 31.9744V54.0256H97.0256L108.051 43L120.179 54.0256H137.821V68.359H0Z" fill="#263D55" fill-opacity="0.55"/>
+<g id="Vector_2">
+<path d="M0 68.359H179.718Z" fill="black"/>
+<path d="M0 68.359H179.718" stroke-width="1.10256" stroke="#E9E0CE" stroke-opacity="0.45"/>
+</g>
+</g>
+<defs>
+<clipPath id="clip0_0_4">
+<rect width="179.718" height="70.5641" fill="white"/>
+</clipPath>
+</defs>
+</svg>

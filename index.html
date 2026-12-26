@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <meta name="theme-color" content="#101827" />
+    <meta
+      name="description"
+      content="A little universe, created just for Ritika."
+    />
+    <title>A Little Universe for Ritika</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "./node_modules/three/build/three.module.js",
+          "three/addons/": "./node_modules/three/examples/jsm/"
+        }
+      }
+    </script>
+    <script type="module" src="./src/main.js"></script>
+  </head>
+  <body>
+    <main class="stage">
+      <div class="experience" id="experience">
+        <section
+          class="screen screen--invitation is-active"
+          data-screen="invitation"
+          aria-labelledby="invitation-title"
+        >
+          <div class="screen-content">
+            <div class="starfield" aria-hidden="true"></div>
+            <div class="planet-art">
+              <img class="planet-art__stars" src="./src/assets/stars.svg" alt="" />
+              <canvas
+                class="earth-view earth-view--invitation"
+                data-earth-view
+                role="img"
+                aria-label="Interactive 3D Earth. Drag to rotate."
+                tabindex="0"
+              ></canvas>
+            </div>
+            <p class="invitation__eyebrow">A LITTLE UNIVERSE&nbsp; / &nbsp;15 MAY 2027</p>
+            <p class="invitation__story">
+              Somewhere in this enormous world, there’s a girl with a thousand
+              dreams, questionable cooking abilities, and an extraordinary
+              talent for disturbing one particular person’s peace.
+            </p>
+            <p class="invitation__question">Her name?</p>
+            <h1 class="invitation__title" id="invitation-title" tabindex="-1">RITIKA.</h1>
+            <button
+              class="action-button invitation__action"
+              type="button"
+              data-navigate="boarding-pass"
+            >
+              ENTER YOUR WORLD&nbsp; →
+            </button>
+            <p class="invitation__caption">A little universe, created just for you.</p>
+          </div>
+        </section>
+
+        <section
+          class="screen screen--boarding-pass"
+          data-screen="boarding-pass"
+          aria-labelledby="boarding-title"
+          aria-hidden="true"
+          inert
+        >
+          <div class="screen-content">
+            <header class="boarding__header">
+              <p>THE WORLD IS YOURS</p>
+              <p class="boarding__progress">01 / 09</p>
+            </header>
+            <div class="boarding__rule" aria-hidden="true"></div>
+            <p class="boarding__eyebrow">YOUR JOURNEY BEGINS</p>
+            <h1 class="boarding__title" id="boarding-title" tabindex="-1">
+              A ticket to<br />everywhere.
+            </h1>
+
+            <article class="ticket" aria-label="Ritu Air boarding pass">
+              <p class="ticket__brand">RITU AIR&nbsp; / &nbsp;BOARDING PASS</p>
+              <div class="ticket__rule ticket__rule--top" aria-hidden="true"></div>
+              <p class="ticket__label ticket__passenger-label">PASSENGER</p>
+              <p class="ticket__passenger">RITU</p>
+              <p class="ticket__label ticket__destination-label">DESTINATION</p>
+              <p class="ticket__destination">EVERYWHERE</p>
+              <div class="ticket__rule ticket__rule--middle" aria-hidden="true"></div>
+              <p class="ticket__label ticket__journey-label">JOURNEY</p>
+              <p class="ticket__value ticket__journey-value">UNLIMITED</p>
+              <p class="ticket__label ticket__class-label">CLASS</p>
+              <p class="ticket__value ticket__class-value">MAIN CHARACTER</p>
+              <p class="ticket__label ticket__departure-label">DEPARTURE</p>
+              <p class="ticket__value ticket__departure-value">15 MAY 2027</p>
+              <p class="ticket__label ticket__instruction-label">SPECIAL INSTRUCTION</p>
+              <p class="ticket__value ticket__instruction-value">NEVER STOP EXPLORING</p>
+              <div class="ticket__rule ticket__rule--bottom" aria-hidden="true"></div>
+              <p class="ticket__footer">MARI PYAARI OCTOPUS&nbsp; / &nbsp;✳</p>
+            </article>
+
+            <button
+              class="action-button boarding__action"
+              type="button"
+              data-navigate="world-map"
+            >
+              CONTINUE JOURNEY&nbsp; →
+            </button>
+            <div class="boarding__nav-rule" aria-hidden="true"></div>
+            <nav class="bottom-nav" aria-label="Main navigation">
+              <button class="bottom-nav__item" type="button" data-navigate="invitation">
+                <span class="bottom-nav__icon">⌂</span>
+                <span class="bottom-nav__label">HOME</span>
+              </button>
+              <button
+                class="bottom-nav__item bottom-nav__item--selected"
+                type="button"
+                data-navigate="world-map"
+              >
+                <span class="bottom-nav__icon">✧</span>
+                <span class="bottom-nav__label">EXPLORE</span>
+              </button>
+              <button class="bottom-nav__item" type="button" data-navigate="boarding-pass">
+                <span class="bottom-nav__icon">▤</span>
+                <span class="bottom-nav__label">PASSPORT</span>
+              </button>
+              <button class="bottom-nav__item" type="button" data-navigate="somewhere-else">
+                <span class="bottom-nav__icon">☆</span>
+                <span class="bottom-nav__label">WISHLIST</span>
+              </button>
+              <span class="bottom-nav__item">
+                <span class="bottom-nav__icon">◖</span>
+                <span class="bottom-nav__label">SOUND</span>
+              </span>
+            </nav>
+          </div>
+        </section>
+      </div>
+    </main>
+  </body>
+</html>

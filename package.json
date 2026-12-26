@@ -1,0 +1,14 @@
+{
+  "name": "a-little-universe-for-ritika",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs"
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.12"
+  }
+}

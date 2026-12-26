@@ -202,12 +202,12 @@ function initializeDrivingSchoolLevel(config) {
     <div class="driving-level-2__warning" hidden></div>
     <div class="driving-level-2__controls" aria-label="Driving controls">
       <div class="driving-level-2__steering">
-        <button type="button" data-level-2-control="left" aria-label="Steer left"><img src="${drivingSchoolAssets.ui.left}" alt="" draggable="false" /></button>
-        <button type="button" data-level-2-control="right" aria-label="Steer right"><img src="${drivingSchoolAssets.ui.right}" alt="" draggable="false" /></button>
+        <button type="button" data-driving-control="left" aria-label="Steer left"><img src="${drivingSchoolAssets.ui.left}" alt="" draggable="false" /></button>
+        <button type="button" data-driving-control="right" aria-label="Steer right"><img src="${drivingSchoolAssets.ui.right}" alt="" draggable="false" /></button>
       </div>
       <div class="driving-level-2__pedals">
-        <button type="button" data-level-2-control="brake" aria-label="Brake or reverse"><img src="${drivingSchoolAssets.ui.reverse}" alt="" draggable="false" /></button>
-        <button type="button" data-level-2-control="accelerate" aria-label="Accelerate"><img src="${drivingSchoolAssets.ui.accelerate}" alt="" draggable="false" /></button>
+        <button type="button" data-driving-control="brake" aria-label="Brake or reverse"><img src="${drivingSchoolAssets.ui.reverse}" alt="" draggable="false" /></button>
+        <button type="button" data-driving-control="accelerate" aria-label="Accelerate"><img src="${drivingSchoolAssets.ui.accelerate}" alt="" draggable="false" /></button>
       </div>
     </div>
     <div class="driving-level-2__intro" role="dialog" aria-modal="true">
@@ -707,8 +707,8 @@ function initializeDrivingSchoolLevel(config) {
     element.addEventListener("lostpointercapture", () => { controls[controlName] = false; });
   }
 
-  scene.querySelectorAll("[data-level-2-control]").forEach((element) => {
-    syncControl(element, element.dataset.level2Control);
+  scene.querySelectorAll("[data-driving-control]").forEach((element) => {
+    syncControl(element, element.dataset.drivingControl);
   });
 
   const keydownHandler = (event) => {

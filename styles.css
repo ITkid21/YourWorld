@@ -2319,13 +2319,13 @@ button {
 .driving-scene-03__hud {
   position: absolute;
   z-index: 20;
-  top: max(12px, env(safe-area-inset-top));
-  right: max(16px, env(safe-area-inset-right));
-  left: max(16px, env(safe-area-inset-left));
+  top: max(10px, env(safe-area-inset-top));
+  right: max(14px, env(safe-area-inset-right));
+  left: max(14px, env(safe-area-inset-left));
   display: grid;
-  grid-template-columns: minmax(180px, 280px) auto 54px;
+  grid-template-columns: minmax(150px, 240px) auto auto 50px;
   align-items: center;
-  gap: 14px;
+  gap: 10px;
   pointer-events: none;
 }
 
@@ -2363,21 +2363,23 @@ button {
   transition: width 180ms ease;
 }
 
-.driving-scene-03__collisions {
+.driving-scene-03__collisions,
+.driving-scene-03__speed {
   justify-self: center;
-  min-width: 150px;
+  min-width: 120px;
   margin: 0;
   border: 3px solid #263d55;
   border-radius: 10px;
   background: rgb(16 24 39 / 88%);
   color: #f5f3ed;
   box-shadow: 0 8px 20px rgb(16 24 39 / 22%);
-  padding: 10px 12px;
-  font-size: clamp(11px, 1.6vw, 14px);
+  padding: 9px 12px;
+  font-size: clamp(10px, 1.5vw, 13px);
   text-align: center;
 }
 
-.driving-scene-03__collisions strong {
+.driving-scene-03__collisions strong,
+.driving-scene-03__speed strong {
   color: #ffe1a0;
 }
 
@@ -3168,10 +3170,11 @@ button {
   --hd-violet: #a884ff;
   position: absolute;
   inset: 0;
+  height: 100%;
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  padding: clamp(16px, 4.5cqw, 26px);
+  padding: clamp(12px, 3.6cqw, 22px);
   color: #f5f3ed;
   background:
     radial-gradient(ellipse at 50% 37%, rgb(91 50 144 / 35%), transparent 48%),
@@ -3397,18 +3400,18 @@ button {
   align-items: baseline;
   justify-content: space-between;
   gap: 8px;
-  padding: 13px 2px 9px;
+  padding: 8px 2px 6px;
 }
 
 .head-dancer__round-title p {
   margin: 0;
   color: #fff7e6;
-  font: 500 clamp(18px, 4.7cqw, 22px)/1 "Cormorant Garamond", serif;
+  font: 500 clamp(17px, 4.5cqw, 21px)/1 "Cormorant Garamond", serif;
 }
 
 .head-dancer__round-title span {
   color: var(--hd-gold);
-  font-size: 7px;
+  font-size: 8px;
   font-weight: 700;
   letter-spacing: 0.13em;
   white-space: nowrap;
@@ -3421,9 +3424,10 @@ button {
   min-height: 0;
   overflow: hidden;
   border: 1px solid rgb(98 233 237 / 28%);
+  border-radius: 10px;
   background:
-    radial-gradient(ellipse at 50% 3%, rgb(168 132 255 / 26%), transparent 44%),
-    linear-gradient(180deg, rgb(19 27 57 / 70%), rgb(5 12 27 / 91%));
+    radial-gradient(ellipse at 50% 3%, rgb(168 132 255 / 22%), transparent 44%),
+    linear-gradient(180deg, rgb(19 27 57 / 66%), rgb(5 12 27 / 90%));
   box-shadow: inset 0 0 35px rgb(98 233 237 / 7%), 0 0 20px rgb(98 233 237 / 8%);
 }
 
@@ -3447,6 +3451,7 @@ button {
 
 .head-dancer__lanes {
   position: absolute;
+  z-index: 2;
   inset: 0;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -3482,25 +3487,29 @@ button {
 .head-dancer__lane-key {
   position: absolute;
   z-index: 2;
-  bottom: 5%;
+  bottom: 4%;
   left: 50%;
   display: grid;
-  width: clamp(30px, 9cqw, 40px);
-  aspect-ratio: 1;
+  width: clamp(46px, 13.5cqw, 60px);
+  height: clamp(42px, 11.5cqw, 52px);
   place-items: center;
-  border: 1px solid var(--lane-color);
-  border-radius: 50%;
-  background: rgb(8 14 29 / 88%);
+  border: 1.5px solid var(--lane-color);
+  border-radius: 14px;
+  background: rgb(8 14 29 / 90%);
   color: var(--lane-color);
-  font-size: 15px;
+  font-size: 16px;
   font-weight: 700;
+  box-shadow: 0 4px 14px rgb(0 0 0 / 45%), inset 0 0 12px rgb(255 255 255 / 5%);
   transform: translateX(-50%);
+  transition: transform 90ms ease, background 90ms ease, box-shadow 90ms ease;
 }
 
 .head-dancer__lane-notes {
   position: absolute;
   inset: 0;
   pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 10%, #000 84%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 10%, #000 84%, transparent 100%);
 }
 
 .head-dancer__note {
@@ -3541,20 +3550,21 @@ button {
   background: var(--lane-color);
   color: #101827;
   box-shadow: 0 0 24px var(--lane-color);
+  transform: translateX(-50%) scale(1.08);
 }
 
 .head-dancer__feedback {
   position: absolute;
   z-index: 3;
-  top: 54%;
+  top: 40%;
   right: 0;
   left: 0;
   margin: 0;
   color: #fff7e6;
-  font: 700 clamp(18px, 6cqw, 28px)/1 "Inter", sans-serif;
-  letter-spacing: 0.16em;
+  font: 700 clamp(14px, 4.5cqw, 20px)/1 "Inter", sans-serif;
+  letter-spacing: 0.14em;
   text-align: center;
-  text-shadow: 0 0 18px rgb(98 233 237 / 75%);
+  text-shadow: 0 2px 14px rgb(0 0 0 / 85%), 0 0 18px rgb(98 233 237 / 75%);
   pointer-events: none;
 }
 
@@ -3572,7 +3582,8 @@ button {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 54px;
+  min-height: 42px;
+  padding-top: 6px;
   gap: 10px;
 }
 
@@ -3717,7 +3728,7 @@ button {
 }
 
 .head-dancer--playing .head-dancer__world {
-  opacity: 0.08;
+  opacity: 0.24;
 }
 
 .head-dancer--revealing .head-dancer__world {
@@ -3753,15 +3764,18 @@ button {
 }
 
 .head-dancer__performer {
-  position: relative;
+  position: absolute;
   z-index: 1;
+  left: 50%;
+  bottom: 24%;
   display: flex;
-  flex: 0 0 clamp(65px, 17cqw, 88px);
+  height: clamp(112px, 28cqw, 146px);
   align-items: flex-end;
   justify-content: center;
-  min-height: 0;
-  margin-top: 2px;
-  filter: drop-shadow(0 0 12px rgb(98 233 237 / 28%));
+  transform: translateX(-50%);
+  opacity: 0.92;
+  filter: drop-shadow(0 0 16px rgb(98 233 237 / 45%));
+  pointer-events: none;
 }
 
 .head-dancer__avatar-svg {
@@ -3771,37 +3785,61 @@ button {
   overflow: visible;
 }
 
-.head-dancer__avatar-hair { fill: #282344; }
-.head-dancer__avatar-face { fill: #d99774; }
-.head-dancer__avatar-bangs { fill: #282344; }
-.head-dancer__avatar-neck { fill: #d99774; }
-.head-dancer__avatar-top { fill: #ff786e; }
-.head-dancer__avatar-skirt { fill: #58d5d7; }
-.head-dancer__avatar-limb {
+.head-dancer__avatar-shadow { fill: rgb(6 12 28 / 55%); }
+.head-dancer__avatar-hair-back { fill: #241f3f; }
+.head-dancer__avatar-face { fill: #e6aa88; }
+.head-dancer__avatar-bangs { fill: #2b254a; }
+.head-dancer__avatar-hair-shine {
   fill: none;
-  stroke: #d99774;
+  stroke: rgb(168 132 255 / 45%);
+  stroke-linecap: round;
+  stroke-width: 2.5px;
+}
+.head-dancer__avatar-pin { fill: #f2c56b; }
+.head-dancer__avatar-neck { fill: #d89876; }
+.head-dancer__avatar-blush { fill: rgb(255 107 139 / 38%); }
+.head-dancer__avatar-eye-bg { fill: #231a33; }
+.head-dancer__avatar-eye-shine { fill: #fff; }
+.head-dancer__avatar-top { fill: #ff786e; }
+.head-dancer__avatar-top-highlight { fill: rgb(255 170 158 / 38%); }
+.head-dancer__avatar-waistband { fill: #f2c56b; }
+.head-dancer__avatar-skirt { fill: #58d5d7; }
+.head-dancer__avatar-skirt-fold {
+  fill: none;
+  stroke: rgb(24 126 138 / 55%);
+  stroke-linecap: round;
+  stroke-width: 2px;
+}
+.head-dancer__avatar-skin-stroke {
+  fill: none;
+  stroke: #e6aa88;
   stroke-linecap: round;
   stroke-linejoin: round;
+  stroke-width: 7.5px;
+}
+.head-dancer__avatar-sleeve {
+  fill: none;
+  stroke: #ff786e;
+  stroke-linecap: round;
   stroke-width: 9px;
 }
-.head-dancer__avatar-arm--left { transform-origin: 61px 80px; }
-.head-dancer__avatar-arm--right { transform-origin: 103px 80px; }
-.head-dancer__avatar-leg--left { transform-origin: 65px 151px; }
-.head-dancer__avatar-leg--right { transform-origin: 94px 151px; }
-.head-dancer__avatar-arm { stroke-width: 8px; }
-.head-dancer__avatar-limb circle { fill: #d99774; stroke: none; }
-.head-dancer__avatar-shoe { fill: #f2c56b; stroke: none; }
-.head-dancer__avatar-eye {
+.head-dancer__avatar-skin { fill: #e6aa88; stroke: none; }
+.head-dancer__avatar-boot { fill: #252042; stroke: none; }
+.head-dancer__avatar-boot-trim {
   fill: none;
-  stroke: #30243c;
+  stroke: #f2c56b;
   stroke-linecap: round;
-  stroke-width: 3px;
+  stroke-width: 2.5px;
 }
+.head-dancer__avatar-arm--left { transform-origin: 68px 88px; }
+.head-dancer__avatar-arm--right { transform-origin: 112px 88px; }
+.head-dancer__avatar-leg--left { transform-origin: 77px 153px; }
+.head-dancer__avatar-leg--right { transform-origin: 103px 153px; }
 .head-dancer__avatar-smile {
   fill: none;
   stroke: #8d4e4b;
   stroke-linecap: round;
-  stroke-width: 2px;
+  stroke-width: 2.2px;
 }
 
 .head-dancer__performer.is-dancing .head-dancer__avatar-body,

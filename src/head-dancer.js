@@ -3,7 +3,7 @@ const HEAD_MODEL_URL =
 const HEAD_DANCER_MUSIC_URL =
   "./public/assets/Badtameez Dil Full Song HD Yeh Jawaani Hai Deewani  PRITAM  Ranbir Kapoor, Deepika Padukone.mp3";
 const COMPLETION_KEY = "ritika-head-dancer:completion";
-const SCORE_TARGET = 10_000;
+const SCORE_TARGET = 5_000;
 const POINTS_PER_BLOCK = 100;
 const HEAD_MODEL_SCALE = 0.3;
 const HIT_WINDOW_MS = 230;
@@ -25,14 +25,14 @@ const PHASES = [
     pattern: [0, 1, 2, 3, 2, 1, 0, 1, 3, 2, 1, 0, 1, 2, 3, 2],
   },
   {
-    threshold: 3_000,
+    threshold: 1_500,
     title: "OKAY, NOW WE'RE TALKING!",
     subtitle: "GETTING SERIOUS",
     bpm: 96,
     pattern: [0, 1, 2, 3, [0, 2], 1, 3, 2, 1, [0, 3], 2, 1, 0, 2, [1, 3], 0, 1, 2, 3, 1],
   },
   {
-    threshold: 7_000,
+    threshold: 3_500,
     title: "NO MERCY!",
     subtitle: "UNLIMITED DANCE",
     bpm: 116,
@@ -48,32 +48,53 @@ const DIALOGUE = [
 ];
 
 const AVATAR_SVG = `
-  <svg class="head-dancer__avatar-svg" viewBox="0 0 160 220" aria-hidden="true">
+  <svg class="head-dancer__avatar-svg" viewBox="0 0 180 230" aria-hidden="true">
+    <ellipse class="head-dancer__avatar-shadow" cx="90" cy="216" rx="34" ry="7" />
     <g class="head-dancer__avatar-body">
-      <path class="head-dancer__avatar-hair" d="M56 42c-3-25 12-38 30-38 21 0 34 17 28 41l-8 12H60z" />
-      <circle class="head-dancer__avatar-face" cx="82" cy="39" r="22" />
-      <path class="head-dancer__avatar-bangs" d="M60 34c4-19 18-26 31-23 13 3 19 12 20 24-9-9-16-9-24-3-8-7-17-5-27 2z" />
-      <path class="head-dancer__avatar-neck" d="M73 57h18v19H73z" />
-      <path class="head-dancer__avatar-top" d="M61 72c8-8 32-8 41 0l11 39-29 12-34-12z" />
-      <path class="head-dancer__avatar-skirt" d="M58 111h54l9 38-37 12-37-12z" />
+      <!-- Flowing back hair -->
+      <path class="head-dancer__avatar-hair-back" d="M55 44c-8 14-14 38-8 56 6 10 18 14 26 8h34c10 6 22 2 26-8 6-18-1-42-9-56-8-18-20-26-34-26s-27 8-35 26z" />
+      <!-- Left & Right Arms -->
       <g class="head-dancer__avatar-limb head-dancer__avatar-arm head-dancer__avatar-arm--left">
-        <path d="M61 79 42 100 30 78" />
-        <circle cx="30" cy="77" r="5" />
+        <path class="head-dancer__avatar-skin-stroke" d="M68 88c-14 8-24 14-31 4-5-7-5-17-2-24" />
+        <path class="head-dancer__avatar-sleeve" d="M69 86c-8 2-14 6-18 12" />
+        <circle class="head-dancer__avatar-skin" cx="35" cy="67" r="5.5" />
       </g>
       <g class="head-dancer__avatar-limb head-dancer__avatar-arm head-dancer__avatar-arm--right">
-        <path d="m103 79 18 20 13-27" />
-        <circle cx="135" cy="71" r="5" />
+        <path class="head-dancer__avatar-skin-stroke" d="M112 88c14 8 24 14 31 4 5-7 5-17 2-24" />
+        <path class="head-dancer__avatar-sleeve" d="M111 86c8 2 14 6 18 12" />
+        <circle class="head-dancer__avatar-skin" cx="145" cy="67" r="5.5" />
       </g>
+      <!-- Left & Right Legs + Stylish Boots -->
       <g class="head-dancer__avatar-limb head-dancer__avatar-leg head-dancer__avatar-leg--left">
-        <path d="m65 151-7 39-7 14" />
-        <path class="head-dancer__avatar-shoe" d="m48 202 18 2-1 7H45z" />
+        <path class="head-dancer__avatar-skin-stroke" d="M77 153l-6 36-3 14" />
+        <path class="head-dancer__avatar-boot" d="M60 198h14l2 14H55c-2-5 1-11 5-14z" />
+        <path class="head-dancer__avatar-boot-trim" d="M60 198h14" />
       </g>
       <g class="head-dancer__avatar-limb head-dancer__avatar-leg head-dancer__avatar-leg--right">
-        <path d="m94 151 12 32 19 10" />
-        <path class="head-dancer__avatar-shoe" d="m119 189 15 10-4 6-17-9z" />
+        <path class="head-dancer__avatar-skin-stroke" d="M103 153l7 34 6 13" />
+        <path class="head-dancer__avatar-boot" d="M106 196l15-2 7 13-19 4c-4-4-5-10-3-15z" />
+        <path class="head-dancer__avatar-boot-trim" d="M106 196l15-2" />
       </g>
-      <path class="head-dancer__avatar-eye" d="M73 40h1m17 0h1" />
-      <path class="head-dancer__avatar-smile" d="M76 49q6 5 12 0" />
+      <!-- Outfit: Fitted Coral Top & Pleated Cyan Skirt -->
+      <path class="head-dancer__avatar-neck" d="M82 65h16v17H82z" />
+      <path class="head-dancer__avatar-top" d="M69 82c6-6 36-6 42 0l5 36-26 5-26-5z" />
+      <path class="head-dancer__avatar-top-highlight" d="M74 84c8-3 24-3 32 0l2 14c-11 2-25 2-36 0z" />
+      <path class="head-dancer__avatar-waistband" d="M67 115h46v7H67z" />
+      <path class="head-dancer__avatar-skirt" d="M67 121h46l13 34c-24 7-48 7-72 0z" />
+      <path class="head-dancer__avatar-skirt-fold" d="M82 122l-6 34M98 122l6 34" />
+      <!-- Head & Expressive Face -->
+      <circle class="head-dancer__avatar-face" cx="90" cy="46" r="24" />
+      <ellipse class="head-dancer__avatar-blush" cx="75" cy="52" rx="4.5" ry="2.4" />
+      <ellipse class="head-dancer__avatar-blush" cx="105" cy="52" rx="4.5" ry="2.4" />
+      <circle class="head-dancer__avatar-eye-bg" cx="80" cy="45" r="3.4" />
+      <circle class="head-dancer__avatar-eye-bg" cx="100" cy="45" r="3.4" />
+      <circle class="head-dancer__avatar-eye-shine" cx="81.2" cy="43.6" r="1.3" />
+      <circle class="head-dancer__avatar-eye-shine" cx="101.2" cy="43.6" r="1.3" />
+      <path class="head-dancer__avatar-smile" d="M84 55q6 6 12 0" />
+      <!-- Bangs & Hair Highlight + Gold Hairpin -->
+      <path class="head-dancer__avatar-bangs" d="M65 41c2-18 16-26 28-24 14 2 22 12 22 25-7-9-13-11-21-5-7-7-17-6-29 4z" />
+      <path class="head-dancer__avatar-hair-shine" d="M76 26q14-6 26 1" />
+      <rect class="head-dancer__avatar-pin" x="102" y="29" width="10" height="3.2" rx="1.6" transform="rotate(18 102 29)" />
     </g>
   </svg>
 `;
@@ -356,7 +377,7 @@ export function initializeHeadDancer() {
       resizeWorld();
       setCameraPosition(new THREE.Vector3(0, 2.15, -1.1), new THREE.Vector3(0, platformY, 0));
       renderer.render(scene, camera);
-      assetStatus.textContent = "Atharv's head stage is loaded. Reach 10,000 points to reveal it.";
+      assetStatus.textContent = "Atharv's head stage is loaded. Reach 5,000 points to reveal it.";
       return true;
     })().catch((error) => {
       worldLoadPromise = null;
@@ -753,7 +774,7 @@ export function initializeHeadDancer() {
     panel.querySelector("[data-hd-panel-kicker]").textContent = "FIRST, THE BASICS";
     panel.querySelector("[data-hd-panel-title]").textContent = "TUTORIAL";
     panel.querySelector("[data-hd-panel-copy]").textContent =
-      "Hit a lane when its glowing block reaches the gold line. D, F, J, K match the lanes; tapping or clicking works too. Every block is 100 points. Reach 10,000 to reveal the stage.";
+      "Hit a lane when its glowing block reaches the gold line. D, F, J, K match the lanes; tapping or clicking works too. Every block is 100 points. Reach 5,000 to reveal the stage.";
     panelAction.textContent = "LET'S GO";
     panelAction.disabled = false;
     showView("panel");

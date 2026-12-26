@@ -365,9 +365,9 @@ function buildAward() {
 
       <section class="head-dancer__intro" data-hd-view="intro" aria-labelledby="head-dancer-title">
         <div class="head-dancer__intro-copy">
-          <p class="head-dancer__eyebrow">THE 10,000-POINT RHYTHM CHALLENGE</p>
+          <p class="head-dancer__eyebrow">THE 5,000-POINT RHYTHM CHALLENGE</p>
           <h1 id="head-dancer-title" tabindex="-1">HEAD<br />DANCER</h1>
-          <p class="head-dancer__lede">Hit 100 blocks. Score 10,000. Reveal one very unusual dance floor.</p>
+          <p class="head-dancer__lede">Hit 50 blocks. Score 5,000. Reveal one very unusual dance floor.</p>
           <p class="head-dancer__asset-status" data-hd-asset-status role="status">
             Ritika's original 2D dance avatar is ready. The game loads Atharv's supplied 3D head model before play.
           </p>
@@ -387,7 +387,7 @@ function buildAward() {
           <div><span>COMBO</span><strong data-hd-combo>0</strong></div>
           <div><span>ACCURACY</span><strong data-hd-accuracy>100%</strong></div>
         </div>
-        <div class="head-dancer__progress" role="progressbar" aria-label="Score progress to the head reveal" aria-valuemin="0" aria-valuemax="10000" aria-valuenow="0">
+        <div class="head-dancer__progress" role="progressbar" aria-label="Score progress to the head reveal" aria-valuemin="0" aria-valuemax="5000" aria-valuenow="0">
           <span data-hd-progress></span>
         </div>
         <div class="head-dancer__round-title" aria-live="polite">
@@ -395,6 +395,7 @@ function buildAward() {
           <span data-hd-round-subtitle>WARM UP</span>
         </div>
         <div class="head-dancer__stage">
+          <div class="head-dancer__performer" data-hd-performer role="img" aria-label="Ritika's 2D dance avatar"></div>
           <div class="head-dancer__lanes" data-hd-lanes>
             <button class="head-dancer__lane" type="button" data-lane="0" aria-label="Lane D">
               <span class="head-dancer__lane-key">D</span><span class="head-dancer__lane-notes"></span>
@@ -412,7 +413,6 @@ function buildAward() {
           </div>
           <p class="head-dancer__feedback" data-hd-feedback aria-live="polite"></p>
         </div>
-        <div class="head-dancer__performer" data-hd-performer role="img" aria-label="Ritika's 2D dance avatar"></div>
         <div class="head-dancer__bottom">
           <p class="head-dancer__misses">MISSES <strong data-hd-misses>0</strong></p>
           <button class="head-dancer__mute" type="button" data-hd-mute aria-pressed="false">SOUND ON</button>
@@ -428,7 +428,7 @@ function buildAward() {
       </section>
 
       <section class="head-dancer__reveal" data-hd-view="reveal" role="dialog" aria-modal="true" aria-labelledby="head-dancer-reveal-title" hidden>
-        <p class="head-dancer__eyebrow">10,000 POINTS. NO TURNING BACK.</p>
+        <p class="head-dancer__eyebrow">5,000 POINTS. NO TURNING BACK.</p>
         <h2 id="head-dancer-reveal-title">WAIT... WHAT IS THIS STAGE?</h2>
         <p>Ritika, the dance floor was Atharv's head the whole time.</p>
         <div class="head-dancer__reveal-avatar" data-hd-reveal-avatar role="img" aria-label="Ritika dancing on top of Atharv's head"></div>

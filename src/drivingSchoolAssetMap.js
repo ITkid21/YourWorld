@@ -73,9 +73,9 @@ export const level1RoadLayout = {
   units: "world-pixels",
   cameraElevationDegrees: 40,
   mapSize: { width: 2688, height: 1512 },
-  start: { x: 1370, y: 1450, angle: Math.PI },
-  parking: { x: 1980, y: 1370, w: 180, h: 150, requiredSpeed: 10, holdSeconds: 1.8 },
-  finish: { x: 2050, y: 1450 },
+  start: { x: 1000, y: 1315, angle: Math.PI },
+  parking: { x: 1410, y: 140, w: 300, h: 175, requiredSpeed: 12, holdSeconds: 1.5 },
+  finish: { x: 1560, y: 225 },
   missingAssets: [
     "Dedicated animated walking/rigged instructor model",
     "Dedicated S-shaped road tile",

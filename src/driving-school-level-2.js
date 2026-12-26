@@ -51,7 +51,7 @@ const LEVEL_2_CONFIG = {
     { x: 923, y: 153, w: 40, h: 22, angle: Math.PI / 2 },
     { x: 863, y: 444, w: 40, h: 22, angle: 0 },
   ],
-  parking: { x: 860, y: 625, w: 135, h: 72 },
+  parking: { x: 1005, y: 95, w: 280, h: 175 },
   difficulty: "Difficulty: Medium",
   startLabel: "START LEVEL 2",
   introMessages: [
@@ -139,7 +139,7 @@ const LEVEL_3_CONFIG = {
     { x: 560, y: 354, w: 40, h: 22, angle: Math.PI / 2 },
     { x: 860, y: 445, w: 40, h: 22, angle: 0 },
   ],
-  parking: { x: 875, y: 628, w: 135, h: 76 },
+  parking: { x: 1005, y: 95, w: 280, h: 175 },
   difficulty: "FINAL EXAMINATION",
   startLabel: "START FINAL EXAM",
   introMessages: [

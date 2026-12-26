@@ -4,20 +4,17 @@ import { drivingSchoolAssets, level1RoadMap, level1RoadLayout } from "./drivingS
 const COURSE_TILE_SIZE = level1RoadLayout.tileSize;
 
 const COURSE_POINTS = [
-  { x: 1370, y: 1450 },
-  { x: 980, y: 1450 },
-  { x: 650, y: 1450 },
-  { x: 300, y: 1450 },
-  { x: 300, y: 1120 },
-  { x: 300, y: 700 },
-  { x: 300, y: 350 },
-  { x: 650, y: 300 },
-  { x: 980, y: 300 },
-  { x: 1250, y: 300 },
-  { x: 1250, y: 540 },
-  { x: 1250, y: 800 },
-  { x: 1250, y: 1450 },
-  { x: 2050, y: 1450 },
+  { x: 1000, y: 1315 },
+  { x: 580, y: 1315 },
+  { x: 280, y: 1220 },
+  { x: 210, y: 980 },
+  { x: 210, y: 760 },
+  { x: 460, y: 760 },
+  { x: 740, y: 760 },
+  { x: 1060, y: 760 },
+  { x: 1550, y: 760 },
+  { x: 1585, y: 520 },
+  { x: 1585, y: 240 },
 ];
 
 const ROAD_TILES = level1RoadMap.map((tile) => ({
@@ -28,15 +25,13 @@ const ROAD_TILES = level1RoadMap.map((tile) => ({
 }));
 
 const CONES = [
-  { x: 220, y: 590, fallen: false, hit: false },
-  { x: 550, y: 720, fallen: false, hit: false },
-  { x: 1080, y: 420, fallen: false, hit: false },
+  { x: 640, y: 1315, fallen: false, hit: false },
+  { x: 210, y: 880, fallen: false, hit: false },
+  { x: 1220, y: 760, fallen: false, hit: false },
 ];
 
 const PARKING_ZONE = level1RoadLayout.parking;
-const ROAD_GUIDE_BARRIERS = [
-  { x: 2040, y: 650, angle: 0, hit: false },
-];
+const ROAD_GUIDE_BARRIERS = [];
 
 export function initializeDrivingSchoolScene03() {
   const screen = document.querySelector(".screen--driving-school-scene");
@@ -57,7 +52,8 @@ export function initializeDrivingSchoolScene03() {
         <span>BEGINNER LESSON</span>
         <div class="driving-scene-03__progress"><i></i></div>
       </div>
-      <p class="driving-scene-03__collisions">CONES HIT: <strong>0 / 3</strong></p>
+      <p class="driving-scene-03__collisions">CONES: <strong>0 / 3</strong></p>
+      <p class="driving-scene-03__speed">SPEED: <strong>0 KM/H</strong></p>
       <button type="button" class="driving-scene-03__pause" data-driving-pause aria-label="Pause lesson">Ⅱ</button>
     </header>
     <div class="driving-scene-03__instructor" role="status" aria-live="polite">
@@ -108,6 +104,7 @@ export function initializeDrivingSchoolScene03() {
   const context = canvas.getContext("2d");
   const progressFill = scene.querySelector(".driving-scene-03__progress i");
   const collisionsText = scene.querySelector(".driving-scene-03__collisions strong");
+  const speedText = scene.querySelector(".driving-scene-03__speed strong");
   const pauseButton = scene.querySelector("[data-driving-pause]");
   const instructor = scene.querySelector(".driving-scene-03__instructor");
   const instructorText = instructor.querySelector("p");
@@ -136,6 +133,9 @@ export function initializeDrivingSchoolScene03() {
   let lastInstructorAt = 0;
   let car = null;
   let cones = [];
+  let hasMovedOnce = false;
+  let camX = level1RoadLayout.start.x;
+  let camY = level1RoadLayout.start.y;
   const controls = { accelerate: false, brake: false, left: false, right: false };
   const keys = new Set();
 
@@ -153,11 +153,15 @@ export function initializeDrivingSchoolScene03() {
     coneHits = 0;
     progress = 0;
     parkingTime = 0;
+    hasMovedOnce = false;
+    camX = car.x;
+    camY = car.y;
     cones = CONES.map((cone) => ({ ...cone }));
     ROAD_GUIDE_BARRIERS.forEach((barrier) => {
       barrier.hit = false;
     });
     collisionsText.textContent = "0 / 3";
+    if (speedText) speedText.textContent = "0 KM/H";
     progressFill.style.width = "0%";
     roadWarning.hidden = true;
     hideInstructor();
@@ -294,29 +298,25 @@ export function initializeDrivingSchoolScene03() {
       car.angle += steering * steeringRate * reverseDirection * delta;
     }
 
-    car.x += Math.cos(car.angle) * car.speed * delta;
-    car.y += Math.sin(car.angle) * car.speed * delta;
+    car.x = Math.max(80, Math.min(level1RoadLayout.mapSize.width - 80, car.x + Math.cos(car.angle) * car.speed * delta));
+    car.y = Math.max(80, Math.min(level1RoadLayout.mapSize.height - 80, car.y + Math.sin(car.angle) * car.speed * delta));
 
-    ROAD_GUIDE_BARRIERS.forEach((barrier) => {
-      if (!barrier.hit && Math.hypot(car.x - barrier.x, car.y - barrier.y) < 38) {
-        barrier.hit = true;
-        car.speed *= 0.42;
-        coneHits += 1;
-        collisionsText.textContent = `${Math.min(coneHits, 3)} / 3`;
-        showInstructor("Careful! Follow the barrier line.", "confident");
-        if (coneHits >= 3) failGame();
-      }
-    });
+    if (speedText) {
+      speedText.textContent = `${Math.round(Math.abs(car.speed) * 0.28)} KM/H`;
+    }
+    if (!hasMovedOnce && Math.abs(car.speed) > 25) {
+      hasMovedOnce = true;
+      showInstructor("Look at you! Actually moving!", "happy");
+    }
 
-    const intersectionDistance = Math.hypot(car.x - 900, car.y - 900);
-    if (intersectionDistance < 115 && Math.abs(car.speed) > 70) {
-      car.speed *= 0.94;
-      showInstructor("Easy! Stop gently at the intersection.", "confident");
+    if (roadDistance() > 145) {
+      car.speed *= Math.pow(0.97, delta * 60);
+      showRoadWarning();
     }
 
     cones.forEach((cone) => {
       if (cone.hit) return;
-      if (Math.hypot(car.x - cone.x, car.y - cone.y) < 30) {
+      if (Math.hypot(car.x - cone.x, car.y - cone.y) < 34) {
         cone.hit = true;
         cone.fallen = true;
         coneHits += 1;
@@ -330,7 +330,7 @@ export function initializeDrivingSchoolScene03() {
     progress = courseProgress();
     progressFill.style.width = `${Math.round(progress * 100)}%`;
 
-    if (progress > 0.08 && progress < 0.72 && Math.abs(car.speed) < 8) {
+    if (hasMovedOnce && progress > 0.08 && progress < 0.72 && Math.abs(car.speed) < 8) {
       if (performance.now() - lastInstructorAt > 9000) {
         showInstructor("Is the car moving or are we sightseeing?", "confident");
       }
@@ -341,13 +341,21 @@ export function initializeDrivingSchoolScene03() {
       car.x <= PARKING_ZONE.x + PARKING_ZONE.w &&
       car.y >= PARKING_ZONE.y &&
       car.y <= PARKING_ZONE.y + PARKING_ZONE.h &&
-      Math.abs(car.speed) < 10;
+      Math.abs(car.speed) < 12;
     if (inParking) {
       parkingTime += delta;
-      if (parkingTime >= 1.8) completeGame();
+      if (parkingTime >= level1RoadLayout.parking.holdSeconds) completeGame();
     } else {
       parkingTime = 0;
     }
+
+    // Smooth follow-cam with forward look-ahead
+    const lookAhead = Math.min(95, Math.abs(car.speed) * 0.45);
+    const targetCamX = car.x + Math.cos(car.angle) * lookAhead;
+    const targetCamY = car.y + Math.sin(car.angle) * lookAhead;
+    const lerpFactor = Math.min(1, delta * 6.5);
+    camX += (targetCamX - camX) * lerpFactor;
+    camY += (targetCamY - camY) * lerpFactor;
   }
 
   function failGame() {
@@ -387,7 +395,7 @@ export function initializeDrivingSchoolScene03() {
     tutorial.hidden = true;
     state = "playing";
     previousTime = performance.now();
-    showInstructor("Look at you! Actually moving!", "happy");
+    showInstructor("Hold Gas (↑ / W) and follow the golden route!", "smile", 2400);
   }
 
   function resizeAndDraw() {
@@ -404,6 +412,54 @@ export function initializeDrivingSchoolScene03() {
     context.lineTo(end.x, end.y);
     context.stroke();
     context.restore();
+
+    // Compact Minimap (top-right under pause)
+    if (car && rect.width > 480) {
+      const mmW = 136;
+      const mmH = 76;
+      const mmX = rect.width - mmW - 16;
+      const mmY = 74;
+      context.save();
+      context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+      context.fillStyle = "rgba(16, 24, 39, 0.78)";
+      context.strokeStyle = "#c9a66b";
+      context.lineWidth = 2;
+      context.beginPath();
+      context.roundRect(mmX, mmY, mmW, mmH, 8);
+      context.fill();
+      context.stroke();
+
+      const sx = mmW / level1RoadLayout.mapSize.width;
+      const sy = mmH / level1RoadLayout.mapSize.height;
+
+      // Route on minimap
+      context.strokeStyle = "rgba(247, 223, 163, 0.65)";
+      context.lineWidth = 2.5;
+      context.beginPath();
+      COURSE_POINTS.forEach((pt, idx) => {
+        const px = mmX + pt.x * sx;
+        const py = mmY + pt.y * sy;
+        if (idx === 0) context.moveTo(px, py);
+        else context.lineTo(px, py);
+      });
+      context.stroke();
+
+      // Parking P dot
+      context.fillStyle = "#76ff03";
+      context.fillRect(
+        mmX + PARKING_ZONE.x * sx,
+        mmY + PARKING_ZONE.y * sy,
+        Math.max(6, PARKING_ZONE.w * sx),
+        Math.max(6, PARKING_ZONE.h * sy),
+      );
+
+      // Live car dot
+      context.fillStyle = "#ef5350";
+      context.beginPath();
+      context.arc(mmX + car.x * sx, mmY + car.y * sy, 4, 0, Math.PI * 2);
+      context.fill();
+      context.restore();
+    }
   }
 
   function drawWorld() {
@@ -454,23 +510,23 @@ export function initializeDrivingSchoolScene03() {
 
     const mapImage = loadedImages.get("MAP.png");
     if (mapImage?.complete && mapImage.naturalWidth) {
-      const zoom = 1.45;
-      const sourceWidth = rect.width / zoom;
-      const sourceHeight = rect.height / zoom;
-      const targetX = car?.x || level1RoadLayout.start.x;
-      const targetY = car?.y || level1RoadLayout.start.y;
+      const zoom = 1.05;
+      const sourceWidth = Math.min(level1RoadLayout.mapSize.width, rect.width / zoom);
+      const sourceHeight = Math.min(level1RoadLayout.mapSize.height, rect.height / zoom);
+      const targetX = camX || car?.x || level1RoadLayout.start.x;
+      const targetY = camY || car?.y || level1RoadLayout.start.y;
       const sourceX = Math.max(
         0,
         Math.min(
           level1RoadLayout.mapSize.width - sourceWidth,
-          targetX - sourceWidth * 0.48,
+          targetX - sourceWidth * 0.5,
         ),
       );
       const sourceY = Math.max(
         0,
         Math.min(
           level1RoadLayout.mapSize.height - sourceHeight,
-          targetY - sourceHeight * 0.55,
+          targetY - sourceHeight * 0.52,
         ),
       );
 
@@ -498,28 +554,51 @@ export function initializeDrivingSchoolScene03() {
       );
     }
 
-    context.fillStyle = "rgba(16,24,39,.16)";
+    // Subtle golden route guide line
+    context.save();
+    context.strokeStyle = "rgba(247, 223, 163, 0.32)";
+    context.lineWidth = 8;
+    context.setLineDash([22, 18]);
+    context.lineCap = "round";
     context.beginPath();
-    context.ellipse(240, 850, 180, 40, 0, 0, Math.PI * 2);
-    context.fill();
+    COURSE_POINTS.forEach((pt, idx) => {
+      if (idx === 0) context.moveTo(pt.x, pt.y);
+      else context.lineTo(pt.x, pt.y);
+    });
+    context.stroke();
+    context.restore();
 
-    drawAsset("driving-school-building.png", 620, 1390, 220, 220);
-    drawAsset("instructor-main.png", 760, 1360, 72, 96);
-    drawAsset("flag.png", level1RoadLayout.finish.x, level1RoadLayout.finish.y - 118, 58, 58);
-    drawAsset("stop.png", 900, 840, 58, 58);
-    drawAsset("parking.png", level1RoadLayout.parking.x + 10, level1RoadLayout.parking.y - 70, 82, 82);
-    drawAsset("direction.png", 1370, 1450, 82, 82, Math.PI);
-    drawAsset("direction.png", 300, 1120, 82, 82, -Math.PI / 2);
-    drawAsset("direction.png", 650, 300, 82, 82, 0);
-    drawAsset("direction.png", 1250, 540, 82, 82, 0);
-    drawAsset("direction.png", 2050, 1250, 82, 82, 0);
-    drawAsset("direction.png", 2050, 1450, 82, 82, 0);
+    drawAsset("driving-school-building.png", 1180, 1080, 190, 190);
+    drawAsset("flag.png", level1RoadLayout.finish.x, level1RoadLayout.finish.y - 78, 56, 56);
+    drawAsset("parking.png", level1RoadLayout.parking.x - 45, level1RoadLayout.parking.y + 40, 74, 74);
 
-    context.fillStyle = "rgba(201,166,107,.28)";
+    // Animated Parking Zone
+    const pulse = 0.24 + Math.sin(performance.now() * 0.004) * 0.08;
+    context.fillStyle = `rgba(201, 166, 107, ${pulse})`;
     context.fillRect(PARKING_ZONE.x, PARKING_ZONE.y, PARKING_ZONE.w, PARKING_ZONE.h);
-    context.strokeStyle = "#fffdf7";
-    context.lineWidth = 4;
+    context.strokeStyle = parkingTime > 0 ? "#76ff03" : "#fffdf7";
+    context.lineWidth = 5;
     context.strokeRect(PARKING_ZONE.x, PARKING_ZONE.y, PARKING_ZONE.w, PARKING_ZONE.h);
+    context.fillStyle = "#fffdf7";
+    context.font = "800 36px Inter, sans-serif";
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+    context.fillText("P", PARKING_ZONE.x + PARKING_ZONE.w / 2, PARKING_ZONE.y + PARKING_ZONE.h / 2);
+
+    if (parkingTime > 0) {
+      const holdRatio = Math.min(1, parkingTime / level1RoadLayout.parking.holdSeconds);
+      context.strokeStyle = "#76ff03";
+      context.lineWidth = 8;
+      context.beginPath();
+      context.arc(
+        PARKING_ZONE.x + PARKING_ZONE.w / 2,
+        PARKING_ZONE.y + PARKING_ZONE.h / 2,
+        52,
+        -Math.PI / 2,
+        -Math.PI / 2 + Math.PI * 2 * holdRatio,
+      );
+      context.stroke();
+    }
 
     ROAD_GUIDE_BARRIERS.forEach((barrier) => {
       const barrierImage = drawWorld.loadedImages?.get("baricate.png");
@@ -575,6 +654,54 @@ export function initializeDrivingSchoolScene03() {
     }
 
     context.restore();
+
+    // Compact Minimap (top-right under pause)
+    if (car && rect.width > 480) {
+      const mmW = 136;
+      const mmH = 76;
+      const mmX = rect.width - mmW - 16;
+      const mmY = 74;
+      context.save();
+      context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+      context.fillStyle = "rgba(16, 24, 39, 0.78)";
+      context.strokeStyle = "#c9a66b";
+      context.lineWidth = 2;
+      context.beginPath();
+      context.roundRect(mmX, mmY, mmW, mmH, 8);
+      context.fill();
+      context.stroke();
+
+      const sx = mmW / level1RoadLayout.mapSize.width;
+      const sy = mmH / level1RoadLayout.mapSize.height;
+
+      // Route on minimap
+      context.strokeStyle = "rgba(247, 223, 163, 0.65)";
+      context.lineWidth = 2.5;
+      context.beginPath();
+      COURSE_POINTS.forEach((pt, idx) => {
+        const px = mmX + pt.x * sx;
+        const py = mmY + pt.y * sy;
+        if (idx === 0) context.moveTo(px, py);
+        else context.lineTo(px, py);
+      });
+      context.stroke();
+
+      // Parking P dot
+      context.fillStyle = "#76ff03";
+      context.fillRect(
+        mmX + PARKING_ZONE.x * sx,
+        mmY + PARKING_ZONE.y * sy,
+        Math.max(6, PARKING_ZONE.w * sx),
+        Math.max(6, PARKING_ZONE.h * sy),
+      );
+
+      // Live car dot
+      context.fillStyle = "#ef5350";
+      context.beginPath();
+      context.arc(mmX + car.x * sx, mmY + car.y * sy, 4, 0, Math.PI * 2);
+      context.fill();
+      context.restore();
+    }
   }
 
   function gameLoop(time) {

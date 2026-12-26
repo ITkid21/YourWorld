@@ -4209,10 +4209,125 @@ button {
   object-fit: cover;
   object-position: center center;
   pointer-events: none;
+  z-index: 1;
+}
+
+/* 2D Layered Cutout Customer (between background & 3D counter/HUD) */
+.fr-customer-layer {
+  position: absolute;
+  left: 16cqw;
+  bottom: 13.8cqw;
+  width: 26cqw;
+  aspect-ratio: 3 / 4;
+  z-index: 2;
+  pointer-events: none;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.fr-customer-figure {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-origin: center bottom;
+  transition: transform 240ms ease;
+}
+
+.fr-customer-base {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+}
+
+.fr-customer-face {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(100% * var(--face-scale, 0.32));
+  height: auto;
+  object-fit: contain;
+  transform: translate(
+    calc(-50% + var(--face-offset-x, 0%)),
+    calc(-50% + var(--face-offset-y, -10.2%))
+  );
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Procedural 2D Customer Animations */
+.fr-customer-figure.is-emotion-excited,
+.fr-customer-figure.is-emotion-happy_satisfied {
+  animation: fr-happy-bounce 1.8s ease-in-out infinite;
+}
+
+.fr-customer-figure.is-emotion-angry {
+  animation: fr-angry-shake 420ms ease-in-out 2;
+}
+
+.fr-customer-figure.is-emotion-surprised {
+  animation: fr-surprised-pop 380ms cubic-bezier(0.22, 1.2, 0.36, 1) 1;
+}
+
+.fr-customer-figure.is-emotion-sad_disappointed {
+  transform: translateY(1.1cqw) scaleY(0.96);
+}
+
+@keyframes fr-happy-bounce {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-0.65cqw);
+  }
+}
+
+@keyframes fr-angry-shake {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-0.7cqw);
+  }
+  40% {
+    transform: translateX(0.7cqw);
+  }
+  60% {
+    transform: translateX(-0.45cqw);
+  }
+  80% {
+    transform: translateX(0.45cqw);
+  }
+}
+
+@keyframes fr-surprised-pop {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.1);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fr-customer-figure,
+  .fr-customer-figure.is-emotion-excited,
+  .fr-customer-figure.is-emotion-happy_satisfied,
+  .fr-customer-figure.is-emotion-angry,
+  .fr-customer-figure.is-emotion-surprised {
+    animation: none !important;
+    transition: none !important;
+  }
 }
 
 .fr-canvas {
   pointer-events: none;
+  z-index: 3;
 }
 
 .fr-loading,
@@ -4303,6 +4418,18 @@ button {
   color: #ffffff;
 }
 
+.fr-tip-pill {
+  border-radius: 999px;
+  padding: 0.65cqw 1.15cqw;
+  font-size: 0.95cqw;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  border: 2px solid #ffe082;
+  background: rgba(58, 38, 18, 0.92);
+  color: #ffd54f;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+
 /* Order / Notification Panel (Top-Right) */
 .fr-order-card {
   width: 25cqw;
@@ -4383,6 +4510,36 @@ button {
   color: #c62828;
 }
 
+.fr-ignore-item.is-followed {
+  color: #2e7d32;
+}
+
+.fr-tray__pairs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.7cqw;
+  flex: 1;
+}
+
+.fr-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.4cqw;
+}
+
+.fr-pair .fr-chip {
+  padding: 0.7cqw 0.6cqw;
+  font-size: 0.85cqw;
+}
+
+.fr-chip--good {
+  border-color: #81c784;
+}
+
+.fr-chip--chaos {
+  border-color: #ff8a65;
+}
+
 .fr-meter-head {
   display: flex;
   justify-content: space-between;
@@ -4407,26 +4564,39 @@ button {
   transition: width 220ms ease-out;
 }
 
-/* Foreground Customer Chatbox (beside 3D Atharv) */
+/* Foreground Customer Chatbox (speech bubble beside Atharv's head) */
 .fr-customer-slot {
   position: absolute;
-  right: 17.5cqw;
-  bottom: 10.5cqw;
+  left: 42.5cqw;
+  top: 12cqw;
   z-index: 4;
   display: flex;
-  align-items: flex-end;
+  align-items: flex-start;
   pointer-events: none;
 }
 
 .fr-customer-bubble {
-  max-width: 24cqw;
-  min-width: 17cqw;
-  padding: 1cqw 1.25cqw;
+  position: relative;
+  max-width: 26cqw;
+  min-width: 18cqw;
+  padding: 1.1cqw 1.35cqw;
   border-radius: 1.3cqw;
   background: rgba(255, 250, 240, 0.96);
   border: 2.5px solid #e68a2e;
   color: #261710;
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35);
+}
+
+.fr-customer-bubble::before {
+  content: "";
+  position: absolute;
+  left: -1.1cqw;
+  top: 2.2cqw;
+  width: 0;
+  height: 0;
+  border-top: 0.7cqw solid transparent;
+  border-bottom: 0.7cqw solid transparent;
+  border-right: 1.1cqw solid #e68a2e;
 }
 
 .fr-customer-bubble strong {

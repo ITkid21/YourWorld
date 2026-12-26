@@ -606,6 +606,7 @@ function buildFoodRepublic() {
       <section class="fr-sim" data-fr-sim aria-label="Octopus Café 3D Restaurant Simulation">
         <div class="fr-viewport">
           <img class="fr-bg" data-fr-bg alt="Octopus Café restaurant interior" draggable="false" />
+          <div class="fr-customer-layer" data-fr-customer-layer></div>
           <canvas class="fr-canvas" data-fr-canvas aria-label="3D Octopus Chef in the café kitchen"></canvas>
 
           <div class="fr-loading" data-fr-loading role="status">Opening Octopus Café...</div>
@@ -624,6 +625,8 @@ function buildFoodRepublic() {
                 <button type="button" class="fr-tab" data-fr-tab="annoy">3. ANNOY HIM</button>
               </nav>
               <span class="fr-progress-pill" data-fr-progress-badge>0 / 3 DONE</span>
+              <span class="fr-tip-pill" data-fr-tip-badge>TIPS ₹0</span>
+              <button type="button" class="fr-pill-btn" data-fr-music aria-label="Toggle Octopus Café music" aria-pressed="true">♫ MUSIC ON</button>
               <button type="button" class="fr-pill-btn fr-pill-btn--gold" data-navigate="somewhere-else">NEXT WORLD →</button>
             </div>
 

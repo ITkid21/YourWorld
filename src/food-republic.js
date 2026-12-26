@@ -1,52 +1,60 @@
 import { addOrientationListeners, isLandscapeOrientation } from "./orientation-gate.js";
+import { createCustomerCharacter, preloadCustomerAssets } from "./customer-character.js";
 
 const OCTOPUS_MODEL_URL =
   "./public/assets/octopus-cafe/Meshy_AI_octopus_chef_20261226_image-to-3d-texture.glb";
-const ATHARV_MODEL_URL =
-  "./public/assets/octopus-cafe/Meshy_AI_gamer_boy_20261226_image-to-3d-texture.glb";
 const CAFE_BACKGROUND_URL = "./public/assets/octopus-cafe/background.png";
+const CAFE_MUSIC_URL = "./public/assets/octopus-cafe/PerituneMaterial_Cafe_Seaside(chosic.com).mp3";
 const PROGRESS_KEY = "ritika-food-republic:progress";
+const RESULT_MODAL_DELAY_MS = 8000;
 
+// Mode 1: Unread — hidden order has 3 requested items; player sees both matching & mischievous ingredients
+const UNREAD_TARGET_ORDER = ["cheese", "no-onion", "cold-water"];
 const UNREAD_INGREDIENTS = [
-  { id: "pickle", label: "Pickle Juice", color: 0x7cb342 },
-  { id: "chai", label: "Cold Chai", color: 0xd4a373 },
+  { id: "cheese", label: "Melted Cheese", color: 0xffca28 },
+  { id: "no-onion", label: "No Onion", color: 0xe8f5e9 },
+  { id: "cold-water", label: "Cold Water", color: 0x81d4fa },
+  { id: "extra-onion", label: "Extra Onion", color: 0xce93d8 },
   { id: "chilli", label: "Red Chilli", color: 0xe53935 },
-  { id: "burnt-toast", label: "Burnt Toast", color: 0x3e2723 },
-  { id: "ice", label: "Ice Cubes", color: 0x81d4fa },
-  { id: "glitter", label: "Chaos Sprinkles", color: 0xf48fb1 },
+  { id: "pickle", label: "Pickle Juice", color: 0x7cb342 },
 ];
 
+// Mode 2: Ignore Him — each instruction has BOTH the requested choice and its opposite/chaotic alternative
 const IGNORE_TASKS = [
   {
+    id: "cheese",
+    instruction: "1. Add melted cheese",
+    correctLabel: "MELTED CHEESE",
+    correctColor: 0xffca28,
+    wrongLabel: "NO CHEESE",
+    wrongColor: 0x90a4ae,
+  },
+  {
+    id: "onion",
+    instruction: "2. NO onions at all",
+    correctLabel: "NO ONIONS",
+    correctColor: 0xe8f5e9,
+    wrongLabel: "EXTRA ONIONS",
+    wrongColor: 0xab47bc,
+  },
+  {
     id: "drink",
-    instruction: "1. Cold Coffee, please",
-    wrongLabel: "BOILING ESPRESSO",
-    wrongColor: 0x4e342e,
-    reaction: "I specifically asked for COLD coffee! My tongue is gone!",
-  },
-  {
-    id: "spice",
-    instruction: "2. NO chilli at all",
-    wrongLabel: "TRIPLE CHILLI",
+    instruction: "3. Cold coffee on the side",
+    correctLabel: "COLD COFFEE",
+    correctColor: 0x8d6e63,
+    wrongLabel: "BOILING CHILLI CHAI",
     wrongColor: 0xd32f2f,
-    reaction: "Why is it glowing red?! I said NO chilli!",
-  },
-  {
-    id: "toast",
-    instruction: "3. Lightly toasted bread",
-    wrongLabel: "CHARCOAL TOAST",
-    wrongColor: 0x212121,
-    reaction: "You read every single word and still chose violence.",
   },
 ];
 
+// Mode 3: Annoy Him Till Death — 5 independent player actions
 const ANNOY_ACTIONS = [
   {
     id: "wrong-drink",
     label: "WRONG DRINK",
     amount: 20,
     prop: "drink",
-    expression: "instructor-main.png",
+    emotion: "impatient_bored",
     status: "Suspicious",
     line: "This is lukewarm pickle water. I ordered iced latte.",
   },
@@ -55,7 +63,7 @@ const ANNOY_ACTIONS = [
     label: "EXTRA SPICY",
     amount: 20,
     prop: "spicy",
-    expression: "instructor-confident.png",
+    emotion: "impatient_bored",
     status: "Sweating",
     line: "WHY IS MY CROISSANT EXTRA SPICY?!",
   },
@@ -64,7 +72,7 @@ const ANNOY_ACTIONS = [
     label: "STEAL FRIES",
     amount: 20,
     prop: "fries",
-    expression: "instructor-wink.png",
+    emotion: "impatient_bored",
     status: "Fuming",
     line: "Hey! You and the octopus just ate half my fries!",
   },
@@ -73,7 +81,7 @@ const ANNOY_ACTIONS = [
     label: "BILL AGAIN",
     amount: 20,
     prop: "bill",
-    expression: "instructor-confident.png",
+    emotion: "angry",
     status: "Done with life",
     line: "Why did you hand me a THIRD bill for one coffee?!",
   },
@@ -82,14 +90,13 @@ const ANNOY_ACTIONS = [
     label: "NOTIFICATION SPAM",
     amount: 20,
     prop: "spam",
-    expression: "instructor-surprised.png",
+    emotion: "angry",
     status: "100% Perished",
     line: "47 'HEYY' NOTIFICATIONS WHILE SITTING RIGHT IN FRONT OF ME?!",
   },
 ];
 
 let cachedOctopusPromise = null;
-let cachedAtharvPromise = null;
 
 function loadOctopusModel(loaderModule) {
   if (!cachedOctopusPromise) {
@@ -101,16 +108,6 @@ function loadOctopusModel(loaderModule) {
   return cachedOctopusPromise;
 }
 
-function loadAtharvModel(loaderModule) {
-  if (!cachedAtharvPromise) {
-    cachedAtharvPromise = new loaderModule.GLTFLoader().loadAsync(ATHARV_MODEL_URL).catch((err) => {
-      cachedAtharvPromise = null;
-      throw err;
-    });
-  }
-  return cachedAtharvPromise;
-}
-
 export function initializeFoodRepublic() {
   const screen = document.querySelector('[data-screen="food-republic"]');
   const root = screen?.querySelector("[data-food-republic]");
@@ -120,12 +117,14 @@ export function initializeFoodRepublic() {
   const gate = root.querySelector("[data-fr-gate]");
   const manualRotateBtn = root.querySelector("[data-fr-manual-rotate]");
   const canvas = root.querySelector("[data-fr-canvas]");
+  const customerLayer = root.querySelector("[data-fr-customer-layer]");
   const loadingEl = root.querySelector("[data-fr-loading]");
   const errorBox = root.querySelector("[data-fr-error]");
   const retryBtn = root.querySelector("[data-fr-retry]");
 
   const modeTabs = [...root.querySelectorAll("[data-fr-tab]")];
   const progressBadge = root.querySelector("[data-fr-progress-badge]");
+  const tipBadge = root.querySelector("[data-fr-tip-badge]");
   const orderPanel = root.querySelector("[data-fr-order-panel]");
   const customerBubble = root.querySelector("[data-fr-customer-bubble]");
   const customerStatus = root.querySelector("[data-fr-customer-status]");
@@ -137,20 +136,24 @@ export function initializeFoodRepublic() {
   const resultReveal = root.querySelector("[data-fr-result-reveal]");
   const resultReplayBtn = root.querySelector("[data-fr-result-replay]");
   const resultHubBtn = root.querySelector("[data-fr-result-hub]");
+  const musicButton = root.querySelector("[data-fr-music]");
 
   const bgImg = root.querySelector("[data-fr-bg]");
   if (bgImg) bgImg.src = CAFE_BACKGROUND_URL;
 
+  const cafeMusic = new Audio(CAFE_MUSIC_URL);
+  cafeMusic.loop = true;
+  cafeMusic.volume = 0.55;
+  let musicEnabled = true;
+
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-  // Three.js scene state
+  // Shared 3D restaurant & Octopus Chef state (customer 3D pipeline removed)
   let THREE = null;
   let renderer = null;
   let scene = null;
   let camera = null;
   let octopusGroup = null;
-  let atharvGroup = null;
-  let customerAnchor = null;
   let counterPropsGroup = null;
   let resizeObserver = null;
   let stagePromise = null;
@@ -158,7 +161,10 @@ export function initializeFoodRepublic() {
   let frameId = 0;
   let cleanupOrientation = null;
   let typewriterTimer = 0;
-  let atharvBounceUntil = 0;
+  let resultDelayTimer = 0;
+
+  // 2D layered cutout customer controller
+  let customerCharacter = null;
 
   // Octopus animation state (strictly vertical bounce + sideways movement)
   let mood = "idle";
@@ -170,13 +176,17 @@ export function initializeFoodRepublic() {
   const baseOctopusY = -0.34;
   const baseOctopusZ = 0.25;
 
-  // Mode state
+  // Mode & patience state
   let activeMode = "hub";
   let progress = loadProgress();
+  let tipsTotal = 0;
   let unreadSelected = [];
-  let ignoredSet = new Set();
+  let ignoreChoices = new Map();
   let annoyance = 0;
   let usedAnnoyActions = new Set();
+  let patienceTimer = 0;
+  let patienceRemaining = 100;
+  let orderCompleted = false;
 
   function loadProgress() {
     try {
@@ -201,9 +211,15 @@ export function initializeFoodRepublic() {
     updateHudProgress();
   }
 
+  function addTips(amount) {
+    tipsTotal = Math.max(0, tipsTotal + amount);
+    if (tipBadge) tipBadge.textContent = `TIPS ₹${tipsTotal}`;
+  }
+
   function updateHudProgress() {
     const count = [progress.unread, progress.ignore, progress.annoy].filter(Boolean).length;
     progressBadge.textContent = `${count} / 3 DONE`;
+    if (tipBadge) tipBadge.textContent = `TIPS ₹${tipsTotal}`;
     modeTabs.forEach((tab) => {
       const id = tab.dataset.frTab;
       tab.classList.toggle("is-active", id === activeMode);
@@ -211,7 +227,7 @@ export function initializeFoodRepublic() {
     });
   }
 
-  function setCustomerState({ status = "Atharv · Customer", line = "" }) {
+  function setCustomerDialogue({ status = "Atharv · Customer", line = "" }) {
     window.clearTimeout(typewriterTimer);
     customerStatus.textContent = status;
     customerBubble.hidden = !line;
@@ -220,7 +236,6 @@ export function initializeFoodRepublic() {
       return;
     }
 
-    atharvBounceUntil = performance.now() + 650;
     if (reducedMotion.matches) {
       customerLine.textContent = line;
       return;
@@ -251,6 +266,36 @@ export function initializeFoodRepublic() {
     }
   }
 
+  function stopPatienceTimer() {
+    window.clearInterval(patienceTimer);
+    patienceTimer = 0;
+  }
+
+  function startPatienceTimer(onUpdate, onTimeout) {
+    stopPatienceTimer();
+    patienceRemaining = 100;
+    let lastThreshold = "high";
+
+    patienceTimer = window.setInterval(() => {
+      if (orderCompleted || !screen.classList.contains("is-active")) return;
+      patienceRemaining = Math.max(0, patienceRemaining - 2);
+      onUpdate?.(patienceRemaining);
+
+      if (patienceRemaining === 0) {
+        stopPatienceTimer();
+        lastThreshold = "critical";
+        customerCharacter?.setEmotion("angry", { force: true });
+        onTimeout?.();
+      } else if (patienceRemaining <= 25 && lastThreshold !== "critical") {
+        lastThreshold = "critical";
+        customerCharacter?.setEmotion("angry", { force: true });
+      } else if (patienceRemaining <= 60 && lastThreshold === "high") {
+        lastThreshold = "medium";
+        customerCharacter?.setEmotion("impatient_bored");
+      }
+    }, 900);
+  }
+
   function clearCounterProps() {
     if (!counterPropsGroup) return;
     while (counterPropsGroup.children.length) {
@@ -268,7 +313,7 @@ export function initializeFoodRepublic() {
     );
     const col = slotIndex % 3;
     const row = Math.floor(slotIndex / 3);
-    mesh.position.set(-0.18 + col * 0.17, -0.31 + row * 0.06, 0.72);
+    mesh.position.set(-0.56 + (col - 1) * 0.16, -0.31 + row * 0.06, 0.72);
     counterPropsGroup.add(mesh);
   }
 
@@ -279,28 +324,27 @@ export function initializeFoodRepublic() {
         new THREE.CylinderGeometry(0.065, 0.05, 0.18, 16),
         new THREE.MeshStandardMaterial({ color: 0x8bc34a, roughness: 0.35 }),
       );
-      cup.position.set(0.45, -0.24, 0.85);
+      cup.position.set(-0.32, -0.24, 0.85);
       counterPropsGroup.add(cup);
     } else if (propType === "spicy") {
       const dish = new THREE.Mesh(
         new THREE.ConeGeometry(0.11, 0.16, 16),
         new THREE.MeshStandardMaterial({ color: 0xe53935, emissive: 0x4a0000, roughness: 0.5 }),
       );
-      dish.position.set(0.28, -0.25, 0.82);
+      dish.position.set(-0.52, -0.25, 0.82);
       counterPropsGroup.add(dish);
     } else if (propType === "bill") {
       const bill = new THREE.Mesh(
         new THREE.BoxGeometry(0.18, 0.015, 0.24),
         new THREE.MeshStandardMaterial({ color: 0xfff8e1, roughness: 0.8 }),
       );
-      bill.position.set(0.62, -0.32, 0.88);
+      bill.position.set(-0.72, -0.32, 0.88);
       bill.rotation.y = 0.28;
       counterPropsGroup.add(bill);
     }
   }
 
   function buildRestaurantForeground(threeModule, targetScene) {
-    // Serving plate / prep zone on the foreground counter
     const plate = new threeModule.Mesh(
       new threeModule.CylinderGeometry(0.32, 0.28, 0.03, 28),
       new threeModule.MeshStandardMaterial({ color: 0xf5f3ed, roughness: 0.32 }),
@@ -308,7 +352,6 @@ export function initializeFoodRepublic() {
     plate.position.set(-0.02, -0.34, 0.72);
     targetScene.add(plate);
 
-    // Cooking skillet on left side of foreground counter
     const pan = new threeModule.Mesh(
       new threeModule.CylinderGeometry(0.24, 0.21, 0.045, 24),
       new threeModule.MeshStandardMaterial({ color: 0x263238, roughness: 0.45, metalness: 0.55 }),
@@ -318,13 +361,6 @@ export function initializeFoodRepublic() {
 
     counterPropsGroup = new threeModule.Group();
     targetScene.add(counterPropsGroup);
-
-    // Customer position (right foreground) for Atharv's 3D model
-    customerAnchor = new threeModule.Group();
-    customerAnchor.name = "AtharvCustomerIntegrationPoint";
-    customerAnchor.position.set(1.22, -0.78, 0.72);
-    customerAnchor.rotation.y = -0.32;
-    targetScene.add(customerAnchor);
   }
 
   function resizeStage() {
@@ -348,8 +384,13 @@ export function initializeFoodRepublic() {
       const [threeModule, loaderModule] = await Promise.all([
         import("three"),
         import("three/addons/loaders/GLTFLoader.js"),
+        preloadCustomerAssets(),
       ]);
       THREE = threeModule;
+
+      if (!customerCharacter && customerLayer) {
+        customerCharacter = createCustomerCharacter(customerLayer);
+      }
 
       if (!renderer) {
         renderer = new THREE.WebGLRenderer({
@@ -365,7 +406,6 @@ export function initializeFoodRepublic() {
 
         scene = new THREE.Scene();
 
-        // Warm restaurant orange/yellow cartoon lighting preserving original PBR materials
         scene.add(new THREE.HemisphereLight(0xffe9c2, 0x5c3824, 1.45));
 
         const sunWindowLight = new THREE.DirectionalLight(0xffd794, 2.35);
@@ -387,10 +427,7 @@ export function initializeFoodRepublic() {
         buildRestaurantForeground(THREE, scene);
       }
 
-      const [gltf, atharvGltf] = await Promise.all([
-        loadOctopusModel(loaderModule),
-        loadAtharvModel(loaderModule),
-      ]);
+      const gltf = await loadOctopusModel(loaderModule);
       if (!octopusGroup) {
         const model = gltf.scene.clone(true);
         model.updateMatrixWorld(true);
@@ -404,19 +441,6 @@ export function initializeFoodRepublic() {
         octopusGroup.position.set(baseOctopusX, baseOctopusY, baseOctopusZ);
         octopusGroup.visible = !hasShownIntroOctopus;
         scene.add(octopusGroup);
-      }
-
-      if (!atharvGroup && customerAnchor) {
-        const atharvModel = atharvGltf.scene.clone(true);
-        atharvModel.updateMatrixWorld(true);
-        const atharvBounds = new THREE.Box3().setFromObject(atharvModel);
-        const atharvCenter = atharvBounds.getCenter(new THREE.Vector3());
-        atharvModel.position.set(-atharvCenter.x, -atharvBounds.min.y, -atharvCenter.z);
-
-        atharvGroup = new THREE.Group();
-        atharvGroup.add(atharvModel);
-        atharvGroup.scale.setScalar(0.68);
-        customerAnchor.add(atharvGroup);
       }
 
       if (!resizeObserver) {
@@ -450,9 +474,9 @@ export function initializeFoodRepublic() {
       errorBox.hidden = false;
       const errMsg = errorBox.querySelector("p");
       if (errMsg) {
-        errMsg.textContent = `Could not load Chef Octopus (${error?.message || "network or WebGL error"}).`;
+        errMsg.textContent = `Could not load Octopus Café (${error?.message || "network or asset error"}).`;
       }
-      console.error("Octopus Café 3D scene failed to load.", error);
+      console.error("Octopus Café failed to load.", error);
       return false;
     });
 
@@ -489,42 +513,58 @@ export function initializeFoodRepublic() {
     octopusGroup.position.set(baseOctopusX + offsetX, baseOctopusY + offsetY, baseOctopusZ);
   }
 
-  function updateAtharvTransform(now) {
-    if (!atharvGroup) return;
-    if (reducedMotion.matches) {
-      atharvGroup.position.y = 0;
-      return;
-    }
-    const idleBob = Math.sin(now * 0.0022) * 0.015;
-    const reactBounce = now < atharvBounceUntil
-      ? Math.abs(Math.sin((atharvBounceUntil - now) * 0.015)) * 0.05
-      : 0;
-    atharvGroup.position.y = idleBob + reactBounce;
-  }
-
   function startLoop() {
     if (frameId) return;
     const render = (now) => {
       frameId = requestAnimationFrame(render);
       if (document.hidden || !screen.classList.contains("is-active") || !stageReady) return;
       updateOctopusTransform(now);
-      updateAtharvTransform(now);
       renderer.render(scene, camera);
     };
     frameId = requestAnimationFrame(render);
   }
 
   function showResult(title, copy, revealText = "") {
-    resultTitle.textContent = title;
-    resultCopy.textContent = copy;
-    resultReveal.textContent = revealText;
-    resultReveal.hidden = !revealText;
-    resultModal.hidden = false;
+    window.clearTimeout(resultDelayTimer);
+    resultDelayTimer = window.setTimeout(() => {
+      if (!screen.classList.contains("is-active") || activeMode === "hub") return;
+      resultTitle.textContent = title;
+      resultCopy.textContent = copy;
+      resultReveal.textContent = revealText;
+      resultReveal.hidden = !revealText;
+      resultModal.hidden = false;
+    }, RESULT_MODAL_DELAY_MS);
   }
 
-  // --- Mode Builders (reusing the exact same 3D restaurant) ---
+  function playCafeMusic() {
+    if (!musicEnabled || !screen.classList.contains("is-active")) return;
+
+    cafeMusic.play().then(() => {
+      if (musicEnabled && screen.classList.contains("is-active")) {
+        musicButton.textContent = "♫ MUSIC ON";
+        musicButton.setAttribute("aria-pressed", "true");
+      }
+    }).catch((error) => {
+      if (!musicEnabled || !screen.classList.contains("is-active") || error.name === "AbortError") return;
+
+      if (error.name === "NotAllowedError") {
+        musicButton.textContent = "♫ PLAY MUSIC";
+        musicButton.setAttribute("aria-pressed", "false");
+        return;
+      }
+
+      musicButton.textContent = "♫ MUSIC ERROR";
+      musicButton.setAttribute("aria-pressed", "false");
+      console.error("Octopus Café music could not play.", error);
+    });
+  }
+
+  // --- Mode Builders ---
   function enterHub() {
+    window.clearTimeout(resultDelayTimer);
     activeMode = "hub";
+    orderCompleted = false;
+    stopPatienceTimer();
     resultModal.hidden = true;
     clearCounterProps();
     setOctopusMood("idle");
@@ -532,10 +572,10 @@ export function initializeFoodRepublic() {
 
     orderPanel.innerHTML = `
       <div class="fr-card__tag">OCTO CAFÉ · SHIFT READY</div>
-      <p class="fr-card__copy">Pick a shift mode below to run the kitchen with Chef Octopus.</p>
+      <p class="fr-card__copy">Pick a shift mode below to serve Atharv—follow his order or cause chaos.</p>
     `;
-    setCustomerState({
-      expression: "instructor-smile.png",
+    customerCharacter?.setEmotion("excited");
+    setCustomerDialogue({
       status: "Atharv · Waiting at Counter",
       line: "I just want one normal meal today, Ritika. Please.",
     });
@@ -544,11 +584,11 @@ export function initializeFoodRepublic() {
       <div class="fr-tray__modes">
         <button type="button" class="fr-mode-btn" data-fr-pick="unread">
           <strong>MODE 1 · UNREAD</strong>
-          <span>Cook without opening his message</span>
+          <span>Cook without opening his message (guess right or wrong!)</span>
         </button>
         <button type="button" class="fr-mode-btn" data-fr-pick="ignore">
           <strong>MODE 2 · IGNORE HIM</strong>
-          <span>Read instructions &amp; do the opposite</span>
+          <span>Obey every instruction, mix it up, or ignore him</span>
         </button>
         <button type="button" class="fr-mode-btn" data-fr-pick="annoy">
           <strong>MODE 3 · ANNOY HIM TILL DEATH</strong>
@@ -563,6 +603,7 @@ export function initializeFoodRepublic() {
 
   function enterUnreadMode() {
     activeMode = "unread";
+    orderCompleted = false;
     resultModal.hidden = true;
     clearCounterProps();
     unreadSelected = [];
@@ -572,19 +613,28 @@ export function initializeFoodRepublic() {
     orderPanel.innerHTML = `
       <button type="button" class="fr-wa-unread" data-fr-wa-unread>
         <span class="fr-wa-dot"></span>
-        <span><strong>Atharv</strong> · 1 Unread Message</span>
+        <span><strong>Atharv</strong> · "Hey Ritika, can I get cheese..."</span>
         <em>UNREAD</em>
       </button>
-      <p class="fr-card__hint" data-fr-unread-note>Do NOT open his message. Pick 3 counter ingredients blindly!</p>
+      <div class="fr-meter-head">
+        <span>PATIENCE</span>
+        <strong data-fr-patience-pct>100%</strong>
+      </div>
+      <div class="fr-meter"><span data-fr-patience-fill style="width:100%"></span></div>
+      <p class="fr-card__hint" data-fr-unread-note>Message stays unread! Pick 3 ingredients freely:</p>
     `;
+
+    const patiencePct = orderPanel.querySelector("[data-fr-patience-pct]");
+    const patienceFill = orderPanel.querySelector("[data-fr-patience-fill]");
+
     orderPanel.querySelector("[data-fr-wa-unread]").addEventListener("click", () => {
       orderPanel.querySelector("[data-fr-unread-note]").textContent =
-        "Nope! Unread Rule: keep him on unread until the dish is served!";
+        "Unread Rule: message stays closed! Guess from the preview or wing it.";
       setOctopusMood("wrong", 700);
     });
 
-    setCustomerState({
-      expression: "instructor-main.png",
+    customerCharacter?.setEmotion("excited");
+    setCustomerDialogue({
       status: "Atharv · Waiting for Reply",
       line: "Sent you my exact order on WhatsApp! Did you see it?",
     });
@@ -604,52 +654,122 @@ export function initializeFoodRepublic() {
       btn.className = "fr-chip";
       btn.textContent = item.label;
       btn.addEventListener("click", () => {
-        if (unreadSelected.includes(item) || unreadSelected.length >= 3) return;
-        unreadSelected.push(item);
-        btn.classList.add("is-selected");
-        btn.disabled = true;
-        addCounterIngredient(item.color, unreadSelected.length - 1);
-        setOctopusMood("cooking", 650);
-        serveBtn.disabled = false;
+        if (orderCompleted) return;
+        const existingIndex = unreadSelected.indexOf(item);
+        if (existingIndex !== -1) {
+          unreadSelected.splice(existingIndex, 1);
+          btn.classList.remove("is-selected");
+        } else if (unreadSelected.length < 3) {
+          unreadSelected.push(item);
+          btn.classList.add("is-selected");
+          addCounterIngredient(item.color, unreadSelected.length - 1);
+          setOctopusMood("cooking", 650);
+        }
+        serveBtn.disabled = unreadSelected.length === 0;
       });
       chipsWrap.append(btn);
     });
 
+    startPatienceTimer(
+      (pct) => {
+        patiencePct.textContent = `${pct}%`;
+        patienceFill.style.width = `${pct}%`;
+      },
+      () => {
+        if (activeMode !== "unread" || orderCompleted) return;
+        orderCompleted = true;
+        serveBtn.disabled = true;
+        setCustomerDialogue({
+          status: "Atharv · Timed Out!",
+          line: "I waited forever and still got left on unread!",
+        });
+        showResult(
+          "CUSTOMER LOST PATIENCE!",
+          "Atharv timed out waiting for his unread order.",
+          'Original Unread Order: "Melted Cheese, No Onion, Cold Water."',
+        );
+      },
+    );
+
     serveBtn.addEventListener("click", () => {
+      if (orderCompleted || unreadSelected.length === 0) return;
+      orderCompleted = true;
+      stopPatienceTimer();
       serveBtn.disabled = true;
-      setOctopusMood("cooking", 900);
+      setOctopusMood("cooking", 750);
+
       window.setTimeout(() => {
         if (activeMode !== "unread" || !screen.classList.contains("is-active")) return;
-        setOctopusMood("wrong", 1300);
+        const selectedIds = unreadSelected.map((i) => i.id);
+        const matches = selectedIds.filter((id) => UNREAD_TARGET_ORDER.includes(id)).length;
         const dishNames = unreadSelected.map((i) => i.label).join(" + ");
-        setCustomerState({
-          expression: "instructor-surprised.png",
-          status: "Atharv · Traumatized",
-          line: "WHAT IS THIS?! Did you even open my WhatsApp?!",
-        });
         saveProgress("unread");
-        showResult(
-          "UNREAD ORDER SERVED!",
-          `You served: ${dishNames}.`,
-          'Original Unread Order Revealed: "Please just a plain cheese sandwich & cold water."',
-        );
-      }, 800);
+
+        if (matches === UNREAD_TARGET_ORDER.length) {
+          addTips(150);
+          setOctopusMood("success", 1200);
+          customerCharacter?.setEmotion("happy_satisfied", { force: true });
+          setCustomerDialogue({
+            status: "Atharv · Impressed (+₹150 Tip)",
+            line: "WAIT—you didn't even open the message and still nailed it?!",
+          });
+          showResult(
+            "PERFECT BLIND GUESS!",
+            `You served: ${dishNames}. (+₹150 Tip)`,
+            'Original Unread Order: "Melted Cheese, No Onion, Cold Water."',
+          );
+        } else if (matches > 0) {
+          addTips(50);
+          setOctopusMood("wrong", 900);
+          customerCharacter?.triggerWrongOrderSequence();
+          setCustomerDialogue({
+            status: "Atharv · Mixed Feelings (+₹50 Tip)",
+            line: "You got part of it right... and part of it chaotic.",
+          });
+          showResult(
+            "PARTIALLY RIGHT!",
+            `You served: ${dishNames} (${matches}/3 matched). (+₹50 Tip)`,
+            'Original Unread Order: "Melted Cheese, No Onion, Cold Water."',
+          );
+        } else {
+          setOctopusMood("wrong", 1200);
+          customerCharacter?.triggerWrongOrderSequence();
+          setCustomerDialogue({
+            status: "Atharv · Traumatized",
+            line: "WHAT IS THIS?! Did you even open my WhatsApp?!",
+          });
+          showResult(
+            "COMPLETELY WRONG DISH!",
+            `You served: ${dishNames} (0/3 matched).`,
+            'Original Unread Order: "Melted Cheese, No Onion, Cold Water."',
+          );
+        }
+      }, 650);
     });
   }
 
   function enterIgnoreMode() {
     activeMode = "ignore";
+    orderCompleted = false;
     resultModal.hidden = true;
     clearCounterProps();
-    ignoredSet = new Set();
+    ignoreChoices = new Map();
     setOctopusMood("idle");
     updateHudProgress();
 
     orderPanel.innerHTML = `
-      <div class="fr-card__tag">ATHARV'S OPEN ORDER (READ ✓✓)</div>
+      <div class="fr-card__tag">ATHARV'S ORDER (READ ✓✓)</div>
       <div class="fr-ignore-list" data-fr-ignore-items></div>
+      <div class="fr-meter-head" style="margin-top:0.5cqw;">
+        <span>PATIENCE</span>
+        <strong data-fr-patience-pct>100%</strong>
+      </div>
+      <div class="fr-meter"><span data-fr-patience-fill style="width:100%"></span></div>
     `;
     const listWrap = orderPanel.querySelector("[data-fr-ignore-items]");
+    const patiencePct = orderPanel.querySelector("[data-fr-patience-pct]");
+    const patienceFill = orderPanel.querySelector("[data-fr-patience-fill]");
+
     IGNORE_TASKS.forEach((task) => {
       const item = document.createElement("p");
       item.className = "fr-ignore-item";
@@ -658,63 +778,152 @@ export function initializeFoodRepublic() {
       listWrap.append(item);
     });
 
-    setCustomerState({
-      expression: "instructor-smile.png",
+    customerCharacter?.setEmotion("excited");
+    setCustomerDialogue({
       status: "Atharv · Watching Kitchen",
-      line: "Awesome, you read my instructions! Don't mess this up.",
+      line: "Awesome, you read my instructions! Now it's up to you.",
     });
 
     trayEl.innerHTML = `
       <div class="fr-tray__row">
-        <div class="fr-tray__chips" data-fr-ignore-btns></div>
-        <button type="button" class="fr-serve-btn" data-fr-ignore-serve disabled>SERVE WRONG →</button>
+        <div class="fr-tray__pairs" data-fr-ignore-pairs></div>
+        <button type="button" class="fr-serve-btn" data-fr-ignore-serve disabled>SERVE ORDER →</button>
       </div>
     `;
-    const btnsWrap = trayEl.querySelector("[data-fr-ignore-btns]");
+    const pairsWrap = trayEl.querySelector("[data-fr-ignore-pairs]");
     const serveBtn = trayEl.querySelector("[data-fr-ignore-serve]");
 
     IGNORE_TASKS.forEach((task, index) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "fr-chip";
-      btn.textContent = task.wrongLabel;
-      btn.addEventListener("click", () => {
-        if (ignoredSet.has(task.id)) return;
-        ignoredSet.add(task.id);
-        btn.classList.add("is-selected");
-        btn.disabled = true;
-        listWrap.querySelector(`[data-fr-task="${task.id}"]`)?.classList.add("is-ignored");
-        addCounterIngredient(task.wrongColor, index);
-        setOctopusMood("cooking", 700);
-        setCustomerState({
-          expression: ignoredSet.size >= 2 ? "instructor-confident.png" : "instructor-main.png",
-          status: ignoredSet.size >= 2 ? "Atharv · Losing Hope" : "Atharv · Concerned",
-          line: task.reaction,
-        });
-        serveBtn.disabled = ignoredSet.size < IGNORE_TASKS.length;
-      });
-      btnsWrap.append(btn);
+      const pair = document.createElement("div");
+      pair.className = "fr-pair";
+
+      const correctBtn = document.createElement("button");
+      correctBtn.type = "button";
+      correctBtn.className = "fr-chip fr-chip--good";
+      correctBtn.textContent = task.correctLabel;
+
+      const wrongBtn = document.createElement("button");
+      wrongBtn.type = "button";
+      wrongBtn.className = "fr-chip fr-chip--chaos";
+      wrongBtn.textContent = task.wrongLabel;
+
+      const pickChoice = (isCorrect) => {
+        if (orderCompleted) return;
+        ignoreChoices.set(task.id, isCorrect);
+        correctBtn.classList.toggle("is-selected", isCorrect);
+        wrongBtn.classList.toggle("is-selected", !isCorrect);
+
+        const rowEl = listWrap.querySelector(`[data-fr-task="${task.id}"]`);
+        rowEl?.classList.toggle("is-ignored", !isCorrect);
+        rowEl?.classList.toggle("is-followed", isCorrect);
+
+        addCounterIngredient(isCorrect ? task.correctColor : task.wrongColor, index);
+        setOctopusMood("cooking", 650);
+
+        const wrongCount = [...ignoreChoices.values()].filter((v) => !v).length;
+        if (wrongCount >= 2) {
+          customerCharacter?.setEmotion("impatient_bored");
+          setCustomerDialogue({
+            status: "Atharv · Concerned",
+            line: "Wait... why are you reaching for the wrong ingredients?!",
+          });
+        } else if (wrongCount === 0 && ignoreChoices.size > 0) {
+          customerCharacter?.setEmotion("excited");
+          setCustomerDialogue({
+            status: "Atharv · Hopeful",
+            line: "Nice! That actually looks like what I ordered!",
+          });
+        }
+
+        serveBtn.disabled = ignoreChoices.size < IGNORE_TASKS.length;
+      };
+
+      correctBtn.addEventListener("click", () => pickChoice(true));
+      wrongBtn.addEventListener("click", () => pickChoice(false));
+
+      pair.append(correctBtn, wrongBtn);
+      pairsWrap.append(pair);
     });
 
+    startPatienceTimer(
+      (pct) => {
+        patiencePct.textContent = `${pct}%`;
+        patienceFill.style.width = `${pct}%`;
+      },
+      () => {
+        if (activeMode !== "ignore" || orderCompleted) return;
+        orderCompleted = true;
+        serveBtn.disabled = true;
+        setCustomerDialogue({
+          status: "Atharv · Timed Out!",
+          line: "You read the whole order and STILL didn't serve me in time!",
+        });
+        showResult(
+          "TIMED OUT!",
+          "Atharv ran out of patience waiting at the counter.",
+          "Try serving a bit faster next shift!",
+        );
+      },
+    );
+
     serveBtn.addEventListener("click", () => {
+      if (orderCompleted || ignoreChoices.size < IGNORE_TASKS.length) return;
+      orderCompleted = true;
+      stopPatienceTimer();
       serveBtn.disabled = true;
-      setOctopusMood("wrong", 1300);
-      setCustomerState({
-        expression: "instructor-surprised.png",
-        status: "Atharv · Utterly Betrayed",
-        line: "You read EVERY SINGLE WORD and still chose boiling chilli charcoal!",
-      });
+
+      const correctCount = [...ignoreChoices.values()].filter(Boolean).length;
+      const chosenSummary = IGNORE_TASKS.map((t) =>
+        ignoreChoices.get(t.id) ? t.correctLabel : t.wrongLabel,
+      ).join(" + ");
       saveProgress("ignore");
-      showResult(
-        "INSTRUCTIONS SUCCESSFULLY IGNORED!",
-        "Served: Boiling Espresso + Triple Chilli + Charcoal Toast.",
-        "Atharv's trust in your reading comprehension is now 0%.",
-      );
+
+      if (correctCount === IGNORE_TASKS.length) {
+        addTips(200);
+        setOctopusMood("success", 1200);
+        customerCharacter?.setEmotion("happy_satisfied", { force: true });
+        setCustomerDialogue({
+          status: "Atharv · Delighted (+₹200 Tip)",
+          line: "You actually followed EVERY instruction! Best meal ever!",
+        });
+        showResult(
+          "ORDER FOLLOWED PERFECTLY!",
+          `Served: ${chosenSummary}. (+₹200 Tip)`,
+          "Atharv is genuinely happy and left a generous tip!",
+        );
+      } else if (correctCount > 0) {
+        addTips(50);
+        setOctopusMood("wrong", 1100);
+        customerCharacter?.triggerWrongOrderSequence();
+        setCustomerDialogue({
+          status: "Atharv · Confused (+₹50 Tip)",
+          line: "Half of this is right and half of this is pure betrayal.",
+        });
+        showResult(
+          "PARTIALLY IGNORED!",
+          `Served: ${chosenSummary} (${correctCount}/3 correct). (+₹50 Tip)`,
+          "Atharv is surprised and a little disappointed.",
+        );
+      } else {
+        setOctopusMood("wrong", 1300);
+        customerCharacter?.triggerWrongOrderSequence();
+        setCustomerDialogue({
+          status: "Atharv · Utterly Betrayed",
+          line: "You read EVERY SINGLE WORD and still chose pure chaos!",
+        });
+        showResult(
+          "ALL INSTRUCTIONS IGNORED!",
+          `Served: ${chosenSummary} (0/3 correct).`,
+          "Atharv's trust in your reading comprehension is now 0%.",
+        );
+      }
     });
   }
 
   function enterAnnoyMode() {
     activeMode = "annoy";
+    orderCompleted = false;
+    stopPatienceTimer();
     resultModal.hidden = true;
     clearCounterProps();
     annoyance = 0;
@@ -733,8 +942,8 @@ export function initializeFoodRepublic() {
     const pctEl = orderPanel.querySelector("[data-fr-meter-pct]");
     const fillEl = orderPanel.querySelector("[data-fr-meter-fill]");
 
-    setCustomerState({
-      expression: "instructor-smile.png",
+    customerCharacter?.setEmotion("excited");
+    setCustomerDialogue({
       status: "Atharv · Calm (for now)",
       line: "Okay, fresh start. Let's just have a peaceful café visit.",
     });
@@ -759,13 +968,14 @@ export function initializeFoodRepublic() {
 
         addAnnoySceneProp(action.prop);
         setOctopusMood("annoy", 1000);
-        setCustomerState({
-          expression: action.expression,
+        customerCharacter?.setEmotion(action.emotion, { force: action.emotion === "angry" });
+        setCustomerDialogue({
           status: `Atharv · ${action.status}`,
           line: action.line,
         });
 
         if (annoyance >= 100) {
+          orderCompleted = true;
           setOctopusMood("complete", 1800);
           saveProgress("annoy");
           window.setTimeout(() => {
@@ -775,7 +985,7 @@ export function initializeFoodRepublic() {
               "All 5 chaos actions landed. Atharv has officially left the café.",
               "Chef Octopus celebrates with a victory bounce!",
             );
-          }, 550);
+          }, 600);
         }
       });
       btnsWrap.append(btn);
@@ -783,6 +993,7 @@ export function initializeFoodRepublic() {
   }
 
   function switchMode(mode) {
+    window.clearTimeout(resultDelayTimer);
     if (mode !== "hub") {
       hasShownIntroOctopus = true;
       window.clearTimeout(introHideTimer);
@@ -803,6 +1014,17 @@ export function initializeFoodRepublic() {
   retryBtn.addEventListener("click", () => {
     stagePromise = null;
     void ensureCafeStage();
+  });
+
+  musicButton.addEventListener("click", () => {
+    musicEnabled = cafeMusic.paused;
+    if (musicEnabled) {
+      playCafeMusic();
+    } else {
+      cafeMusic.pause();
+      musicButton.textContent = "♫ MUSIC OFF";
+      musicButton.setAttribute("aria-pressed", "false");
+    }
   });
 
   function updateOrientation(isLandscape) {
@@ -828,11 +1050,15 @@ export function initializeFoodRepublic() {
     if (!cleanupOrientation) {
       cleanupOrientation = addOrientationListeners(updateOrientation);
     }
+    playCafeMusic();
     enterHub();
     void ensureCafeStage();
   }
 
   function deactivateScreen() {
+    window.clearTimeout(resultDelayTimer);
+    stopPatienceTimer();
+    cafeMusic.pause();
     cleanupOrientation?.();
     cleanupOrientation = null;
   }

@@ -549,41 +549,80 @@ function buildDriving() {
 
 function buildCooking() {
   const content = screen("cooking-survival", "#101827");
-  header(content, "05 / 09", "CHAOS CLUB  /  ATTRACTION 03", 82.69);
-  text(content, "Cooking\nsurvival test.", { x: 30.87, y: 116.87, w: 368.256, h: 110 }, {
-    heading: true, font: "serif", size: 49.615, weight: 500, lineHeight: 1, color: "#f5f3ed",
-  });
-  text(content, "CHOOSE YOUR FIRST MOVE", { x: 30.87, y: 273.44, w: 368.256 }, {
-    size: 11.026, weight: 600, color: "#c9a66b",
-  });
-  const pot = control(content, { x: 112.46, y: 308.72, w: 205.077, h: 145.538 }, {
-    route: "cooking-report", background: "#263d55", radius: 26.462, ariaLabel: "Reveal the secret cooking report",
-  });
-  image(pot, "cooking-pot.svg", { x: 58.44, y: 33.08, w: 88.205, h: 79.385 });
-  text(content, "TAP THE POT FOR A SECRET REPORT", { x: 30.87, y: 475.21, w: 368.256 }, {
-    size: 9.923, weight: 500, color: "#a8b6c5", align: "center",
-  });
-  [
-    ["01    Add everything  →", 516],
-    ["02    Turn up the heat  →", 579.95],
-    ["03    Order takeaway  →", 643.9],
-  ].forEach(([label, y]) => {
-    control(content, { x: 30.87, y, w: 368.256, h: 52.923 }, {
-      route: "cooking-report", label, background: "#263d55", color: "#f5f3ed",
-      size: 13.231, weight: 500, align: "left",
-    }).style.paddingLeft = unit(19.85);
-  });
-  text(content, "Congratulations. You have successfully created something. We are not sure what.", {
-    x: 30.87, y: 742.03, w: 363.846, h: 43,
-  }, { size: 14.333, weight: 500, lineHeight: 1.4, color: "#c9a66b" });
-  bottomNav(content);
-  buildModal(content, "cooking-report", {
-    icon: "✳",
-    title: "Kitchen report",
-    message: "Congratulations. You have successfully created something. We are not sure what. The kitchen is being monitored.",
-    button: "BACK TO CHAOS →",
-    route: "chaos-club",
-  });
+  content.classList.add("cooking-survival-content");
+  content.innerHTML = `
+    <main class="cs-shell" data-cooking-survival>
+      <section class="cs-gate" data-cs-gate hidden aria-label="Rotate device to landscape">
+        <div class="cs-gate__card">
+          <p class="cs-gate__eyebrow">CHAOS CLUB · COOKING SURVIVAL</p>
+          <h2>Rotate to Landscape</h2>
+          <p>Shahi Paneer Kitchen is a horizontal 16:9 cooking game. Turn your phone sideways to grab &amp; drop ingredients!</p>
+          <div class="cs-gate__actions">
+            <button type="button" class="cs-btn cs-btn--primary" data-cs-manual-rotate>CONTINUE ANYWAY</button>
+            <button type="button" class="cs-btn" data-navigate="chaos-club">← BACK TO CHAOS CLUB</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="cs-sim" data-cs-sim aria-label="Shahi Paneer Cooking Survival">
+        <div class="cs-viewport">
+          <div class="cs-stage" data-cs-cutting-overlay data-cs-blender-overlay>
+            <img class="cs-bg" data-cs-bg alt="Shahi Paneer kitchen station" draggable="false" />
+            <div class="cs-face-layer" data-cs-face-layer>
+              <img class="cs-face" data-cs-face alt="" aria-hidden="true" draggable="false" />
+            </div>
+            <div class="cs-dropzone" data-cs-dropzone hidden>
+              <span data-cs-dropzone-label>DROP HERE</span>
+            </div>
+            <div class="cs-source-hotspot" data-cs-source-hotspot hidden role="button" tabindex="0">
+              <span data-cs-source-label>GRAB</span>
+            </div>
+            <div class="cs-spice-overlay" data-cs-spice-overlay hidden></div>
+            <div class="cs-ambulance-banner" data-cs-ambulance hidden role="status">
+              🚑 WEE-OO WEE-OO! SENIOR CHEF EN ROUTE TO HOSPITAL...
+            </div>
+          </div>
+
+          <header class="cs-hud-top">
+            <div class="cs-hud-left">
+              <button class="cs-pill-btn" type="button" data-navigate="chaos-club">← CHAOS CLUB</button>
+              <span class="cs-scene-pill" data-cs-scene-label>SCENE 01 / 07 · WELCOME</span>
+            </div>
+            <div class="cs-prep-tray" data-cs-prep-tray hidden aria-label="Prepared ingredients"></div>
+          </header>
+
+          <aside class="cs-dialogue" data-cs-dialogue aria-live="polite">
+            <strong class="cs-speaker" data-cs-speaker>CHEF ATHARV</strong>
+            <p class="cs-dialogue-text" data-cs-dialogue-text></p>
+          </aside>
+
+          <footer class="cs-controls" data-cs-controls></footer>
+
+          <section class="cs-ending" data-cs-ending hidden role="dialog" aria-modal="true" aria-labelledby="cs-cert-title">
+            <div class="cs-ending-card">
+              <div class="cs-cert">
+                <p class="cs-cert__kicker">🚑 AMBULANCE RETURN DELIVERY</p>
+                <h2 id="cs-cert-title">CERTIFICATE OF PERMANENT COOKING SUSPENSION</h2>
+                <p class="cs-cert__awarded">Awarded to: <strong>RITIKA</strong></p>
+                <p class="cs-cert__quote">
+                  "For extraordinary bravery, questionable culinary decisions and successfully sending the Head Chef into retirement."
+                </p>
+                <p class="cs-cert__stamp">OFFICIALLY ADVISED TO NEVER COOK AGAIN.</p>
+              </div>
+              <div class="cs-voucher">
+                <p class="cs-voucher__label">🎁 ZOMATO BIRTHDAY VOUCHER (EMERGENCY FOOD SUPPLY)</p>
+                <code class="cs-voucher__code">[ADD ZOMATO VOUCHER CODE HERE]</code>
+              </div>
+              <div class="cs-ending-actions">
+                <button type="button" class="cs-btn cs-btn--primary" data-cs-restart>COOK AGAIN ↺</button>
+                <button type="button" class="cs-btn" data-navigate="chaos-club">BACK TO CHAOS CLUB</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
+  `;
 }
 
 function buildFoodRepublic() {

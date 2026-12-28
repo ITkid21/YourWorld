@@ -8,6 +8,7 @@ import { initializeDrivingSchoolLevel2, initializeDrivingSchoolLevel3 } from "./
 import { initializeDrivingSchoolGraduation } from "./driving-school-graduation.js";
 import { initializeHeadDancer } from "./head-dancer.js";
 import { initializeFoodRepublic } from "./food-republic.js";
+import { initializeCookingSurvival } from "./cooking-survival.js";
 
 const starPositions = [
   [34.1795, 60.641, 2.20513, 1],
@@ -58,6 +59,7 @@ initializeDrivingSchoolLevel3();
 initializeDrivingSchoolGraduation();
 initializeHeadDancer();
 initializeFoodRepublic();
+initializeCookingSurvival();
 
 const starfield = document.querySelector(".screen--invitation .starfield");
 const starScales = [0.75, 1, 1.22, 1.55];
